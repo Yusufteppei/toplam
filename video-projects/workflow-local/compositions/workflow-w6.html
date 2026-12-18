@@ -1,0 +1,173 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w6-stage {
+  position: absolute; inset: 0; background: #0E1714; color: #EDF4EF; overflow: hidden;
+}
+.w6-wipe {
+  position: absolute; inset: 0; background: #72C79E; z-index: 120; transform-origin: left center;
+}
+.w6-kicker {
+  position: absolute; left: 110px; top: 68px; font-size: 24px; font-weight: 800;
+  letter-spacing: .11em; color: #72C79E; text-transform: uppercase;
+}
+.w6-title {
+  position: absolute; left: 110px; top: 106px; font-family: 'Newsreader', serif;
+  font-size: 62px; line-height: 1.0; font-weight: 400; color: #FFFDF8;
+}
+.w6-sheet {
+  position: absolute; left: 110px; top: 300px; width: 760px; height: 390px;
+  border-radius: 20px; overflow: hidden; border: 2px solid #D6D2C7;
+  background: #FFFDF8; box-shadow: 0 20px 44px rgba(0,0,0,.22);
+}
+.w6-sheet img { width: 100%; height: 100%; object-fit: contain; }
+.w6-scan {
+  position: absolute; left: 110px; top: 300px; width: 760px; height: 7px;
+  background: #72C79E; box-shadow: 0 0 0 8px rgba(114,199,158,.12); opacity: 0; z-index: 3;
+}
+.w6-excel {
+  position: absolute; left: 110px; top: 720px; width: 760px; height: 160px;
+  padding: 24px 26px; border-radius: 20px; background: #15201B; border: 1px solid #2A3933;
+  opacity: 0;
+}
+.w6-excel small { display: block; font-size: 22px; font-weight: 800; letter-spacing: .07em; color: #72C79E; }
+.w6-excel strong { display: block; margin-top: 8px; font-size: 27px; line-height: 1.25; color: #EDF4EF; }
+.w6-panel {
+  position: absolute; left: 940px; top: 160px; width: 860px; height: 770px;
+  padding: 30px 32px; border-radius: 26px; background: #15201B; border: 1px solid #2A3933;
+  box-shadow: 0 18px 44px rgba(0,0,0,.18);
+}
+.w6-panel h2 { font-size: 31px; line-height: 1.15; font-weight: 800; color: #EDF4EF; }
+.w6-meta { margin-top: 9px; font-size: 24px; font-weight: 750; color: #72C79E; }
+.w6-table-head {
+  display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 14px;
+  margin-top: 24px; padding-bottom: 10px; border-bottom: 1px solid #2A3933;
+  font-size: 28px; font-weight: 800; letter-spacing: .04em; color: #81968C; text-transform: uppercase;
+}
+.w6-row {
+  display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 14px; align-items: center;
+  min-height: 92px; margin-top: 12px; padding: 14px 16px; border-radius: 13px;
+  background: #101915; border: 1px solid #27352F; opacity: 0;
+}
+.w6-row strong { font-size: 25px; color: #EDF4EF; line-height: 1.16; }
+.w6-row span { font-size: 24px; color: #B7CAC0; font-weight: 650; }
+.w6-code {
+  display: inline-flex; padding: 6px 9px; border-radius: 8px; background: #1B392D;
+  color: #72C79E; font-size: 22px; font-weight: 800;
+}
+.w6-actions {
+  display: flex; justify-content: space-between; align-items: center; margin-top: 24px;
+  opacity: 0;
+}
+.w6-commit {
+  padding: 16px 24px; border-radius: 13px; background: #72C79E; color: #092C20;
+  font-size: 26px; font-weight: 800;
+}
+.w6-note { font-size: 23px; color: #8FA49A; font-weight: 650; }
+.w6-toast {
+  position: absolute; left: 940px; top: 820px; width: 860px; padding: 16px 20px;
+  border-radius: 14px; background: rgba(114,199,158,.12); border: 1px solid #2D5142;
+  color: #A6E2C2; font-size: 24px; font-weight: 750; line-height: 1.3; opacity: 0;
+}
+.w6-flood {
+  position: absolute; right: 0; bottom: 0; width: 300px; height: 120px;
+  background: #0F1512; border-radius: 30px; opacity: 0; transform-origin: right bottom; z-index: 130;
+}
+
+</style>
+<div id="root" data-composition-id="workflow-w6" data-width="1920" data-height="1080" >
+
+<div class="w6-stage">
+  <div class="w6-kicker">Batch intake</div>
+  <div class="w6-title">Excel or printed sheet.<br>Same ICD-11 mapping.</div>
+
+  <div class="w6-sheet"><img src="assets/sample-register.png" alt=""></div>
+  <div class="w6-scan"></div>
+  <div class="w6-excel">
+    <small>EXCEL SCHEMA ALSO INCLUDED</small>
+    <strong>PatientEncounters · 774 LGAs · 22 ICD-11 reference rows</strong>
+  </div>
+
+  <section class="w6-panel">
+    <h2>Scanned register · processed on this device</h2>
+    <div class="w6-meta">6 rows found · 6 ready · 0 needs review</div>
+    <div class="w6-table-head"><span>Patient</span><span>Reported</span><span>ICD-11</span></div>
+    <div class="w6-row">
+      <strong>SAMPLE Adaeze Okafor</strong><span>Malaria fever</span><span class="w6-code">1F40</span>
+    </div>
+    <div class="w6-row">
+      <strong>SAMPLE Musa Ibrahim</strong><span>High BP</span><span class="w6-code">BA00</span>
+    </div>
+    <div class="w6-row">
+      <strong>SAMPLE Ngozi Eze</strong><span>Typhoid fever</span><span class="w6-code">1A07</span>
+    </div>
+    <div class="w6-row">
+      <strong>SAMPLE Tunde Adeyemi</strong><span>Type 2 diabetes</span><span class="w6-code">5A11</span>
+    </div>
+    <div class="w6-actions">
+      <span class="w6-note">Original image never uploaded</span>
+      <span class="w6-commit">Commit 6 rows</span>
+    </div>
+  </section>
+  <div class="w6-toast">6 rows imported · ICD-11 mapped · aggregate updated</div>
+  <div class="w6-wipe" data-layout-allow-overflow></div>
+  <div class="w6-flood" data-layout-allow-overflow></div>
+</div>
+
+</div>
+<script>
+const D = 8.78;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.to(".w6-wipe", { x: 1920, duration: span(.05), ease: "power3.inOut" }, at(0));
+tl.fromTo(".w6-sheet", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: span(.10), ease: "power4.out" }, at(.08));
+tl.set(".w6-scan", { opacity: 1 }, at(.10));
+tl.fromTo(".w6-scan", { y: 0 }, { y: 378, duration: span(.24), ease: "power2.inOut" }, at(.10));
+tl.to(".w6-scan", { opacity: 0, duration: span(.04), ease: "power2.out" }, at(.34));
+tl.fromTo(".w6-row", { opacity: 0, x: 32 }, { opacity: 1, x: 0, duration: span(.075), stagger: span(.052), ease: "power4.out" }, at(.18));
+tl.fromTo(".w6-excel", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: span(.09), ease: "power4.out" }, at(.46));
+tl.fromTo(".w6-actions", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: span(.08), ease: "power4.out" }, at(.58));
+tl.fromTo(".w6-toast", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: span(.08), ease: "power4.out" }, at(.68));
+tl.set(".w6-flood", { opacity: 1 }, at(.93));
+tl.fromTo(".w6-flood", { scale: .7 }, { scale: 12, duration: span(.10), ease: "power3.in" }, at(.93));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["workflow-w6"] = tl;
+tl.seek(0);
+</script>
+</template>

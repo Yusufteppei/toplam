@@ -1,0 +1,156 @@
+[
+  {
+    "code": "1F40",
+    "title": "Malaria due to Plasmodium falciparum",
+    "shortTitle": "Malaria",
+    "chapter": "Infectious or parasitic diseases",
+    "synonyms": ["malaria", "malaria fever", "falciparum malaria", "p falciparum", "mp", "maleria", "fever and chills"]
+  },
+  {
+    "code": "BA00",
+    "title": "Essential hypertension",
+    "shortTitle": "Hypertension",
+    "chapter": "Circulatory system",
+    "synonyms": ["hypertension", "high blood pressure", "high bp", "hbp", "bp", "essential htn", "htn"]
+  },
+  {
+    "code": "5A11",
+    "title": "Type 2 diabetes mellitus",
+    "shortTitle": "Type 2 diabetes",
+    "chapter": "Endocrine and metabolic",
+    "synonyms": ["type 2 diabetes", "diabetes type 2", "diabetes mellitus type 2", "t2dm", "dm type 2", "sugar disease", "adult onset diabetes"]
+  },
+  {
+    "code": "CA23",
+    "title": "Asthma",
+    "shortTitle": "Asthma",
+    "chapter": "Respiratory system",
+    "synonyms": ["asthma", "bronchial asthma", "reactive airway disease", "wheezing illness"]
+  },
+  {
+    "code": "1B10",
+    "title": "Tuberculosis of the respiratory system",
+    "shortTitle": "Pulmonary TB",
+    "chapter": "Infectious or parasitic diseases",
+    "synonyms": ["tuberculosis", "tb", "pulmonary tuberculosis", "pulmonary tb", "ptb", "respiratory tuberculosis", "koch disease"]
+  },
+  {
+    "code": "3A51",
+    "title": "Sickle cell disorders or other haemoglobinopathies",
+    "shortTitle": "Sickle cell disease",
+    "chapter": "Blood and blood-forming organs",
+    "synonyms": ["sickle cell", "sickle cell disease", "sickle cell anaemia", "sickle cell anemia", "scd", "sca", "haemoglobinopathy"]
+  },
+  {
+    "code": "CA40",
+    "title": "Pneumonia",
+    "shortTitle": "Pneumonia",
+    "chapter": "Respiratory system",
+    "synonyms": ["pneumonia", "community acquired pneumonia", "cap", "bacterial pneumonia", "chest infection"]
+  },
+  {
+    "code": "BD10",
+    "title": "Congestive heart failure",
+    "shortTitle": "Heart failure",
+    "chapter": "Circulatory system",
+    "synonyms": ["heart failure", "congestive heart failure", "chf", "ccf", "cardiac failure", "congestive cardiac failure"]
+  },
+  {
+    "code": "1A07",
+    "title": "Typhoid fever",
+    "shortTitle": "Typhoid fever",
+    "chapter": "Infectious or parasitic diseases",
+    "synonyms": ["typhoid", "typhoid fever", "enteric fever", "salmonella typhi"]
+  },
+  {
+    "code": "6A70",
+    "title": "Single episode depressive disorder",
+    "shortTitle": "Depression",
+    "chapter": "Mental and behavioural disorders",
+    "synonyms": ["depression", "depressive episode", "depressive disorder", "major depression", "mdd", "low mood"]
+  },
+  {
+    "code": "GB61",
+    "title": "Chronic kidney disease",
+    "shortTitle": "Chronic kidney disease",
+    "chapter": "Genitourinary system",
+    "synonyms": ["chronic kidney disease", "ckd", "chronic renal failure", "chronic renal disease", "kidney failure chronic"]
+  },
+  {
+    "code": "8B20",
+    "title": "Stroke not known if ischaemic or haemorrhagic",
+    "shortTitle": "Stroke",
+    "chapter": "Nervous system",
+    "synonyms": ["stroke", "cva", "cerebrovascular accident", "brain attack", "hemiparesis acute"]
+  },
+  {
+    "code": "RA01.0",
+    "title": "COVID-19, virus identified",
+    "shortTitle": "COVID-19",
+    "chapter": "Infectious or parasitic diseases",
+    "synonyms": ["covid 19", "covid", "sars cov 2", "coronavirus disease 2019", "covid19"]
+  },
+  {
+    "code": "1F03",
+    "title": "Measles",
+    "shortTitle": "Measles",
+    "chapter": "Infectious or parasitic diseases",
+    "synonyms": ["measles", "rubeola", "morbilli"]
+  },
+  {
+    "code": "1A00",
+    "title": "Cholera",
+    "shortTitle": "Cholera",
+    "chapter": "Infectious or parasitic diseases",
+    "synonyms": ["cholera", "vibrio cholerae infection", "rice water stool"]
+  },
+  {
+    "code": "1A02",
+    "title": "Intestinal infections due to Shigella",
+    "shortTitle": "Shigellosis",
+    "chapter": "Infectious or parasitic diseases",
+    "synonyms": ["shigellosis", "shigella", "bacillary dysentery", "intestinal infections due to shigella"]
+  },
+  {
+    "code": "1C62",
+    "title": "HIV disease without mention of tuberculosis or malaria",
+    "shortTitle": "HIV disease",
+    "chapter": "Infectious or parasitic diseases",
+    "synonyms": ["hiv", "hiv disease", "hiv infection", "human immunodeficiency virus", "retroviral disease", "rvd"]
+  },
+  {
+    "code": "1D61.2",
+    "title": "Lassa fever",
+    "shortTitle": "Lassa fever",
+    "chapter": "Infectious or parasitic diseases",
+    "synonyms": ["lassa fever", "lassa", "lassa haemorrhagic fever", "lassa hemorrhagic fever"]
+  },
+  {
+    "code": "6B00",
+    "title": "Generalised anxiety disorder",
+    "shortTitle": "Generalised anxiety",
+    "chapter": "Mental and behavioural disorders",
+    "synonyms": ["generalised anxiety disorder", "generalized anxiety disorder", "anxiety", "gad", "anxiety neurosis"]
+  },
+  {
+    "code": "1D20",
+    "title": "Dengue without warning signs",
+    "shortTitle": "Dengue",
+    "chapter": "Infectious or parasitic diseases",
+    "synonyms": ["dengue", "dengue fever", "breakbone fever", "dengue without warning signs"]
+  },
+  {
+    "code": "5A10",
+    "title": "Type 1 diabetes mellitus",
+    "shortTitle": "Type 1 diabetes",
+    "chapter": "Endocrine and metabolic",
+    "synonyms": ["type 1 diabetes", "diabetes type 1", "diabetes mellitus type 1", "t1dm", "dm type 1", "juvenile diabetes"]
+  },
+  {
+    "code": "BA01",
+    "title": "Hypertensive heart disease",
+    "shortTitle": "Hypertensive heart disease",
+    "chapter": "Circulatory system",
+    "synonyms": ["hypertensive heart disease", "hypertension heart disease", "hypertensive cardiac disease"]
+  }
+]

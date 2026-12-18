@@ -1,0 +1,204 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w7-stage {
+  position: absolute; inset: 0; background: #0F1512; color: #EDF4EF; overflow: hidden;
+}
+.w7-app { position: absolute; inset: 0; transform-origin: center center; }
+.w7-side {
+  position: absolute; left: 0; top: 0; width: 260px; height: 1080px;
+  padding: 32px 22px; background: #0B3328; border-right: 1px solid #1E3A2F;
+}
+.w7-brand { display: flex; align-items: center; gap: 13px; margin-bottom: 34px; }
+.w7-brand img { width: 48px; height: 48px; }
+.w7-brand span { font-family: 'Newsreader', serif; font-size: 42px; font-weight: 600; color: #FFFDF8; }
+.w7-nav { display: flex; flex-direction: column; gap: 8px; }
+.w7-nav-item {
+  padding: 14px 16px; border-radius: 12px; color: #B6C9BF; font-size: 23px; font-weight: 700;
+}
+.w7-nav-item.active { background: rgba(255,255,255,.11); color: #FFFDF8; box-shadow: inset 4px 0 0 #72C79E; }
+.w7-side-card {
+  position: absolute; left: 22px; bottom: 28px; width: 216px; padding: 17px;
+  border: 1px solid #25483A; border-radius: 15px; background: rgba(255,255,255,.04);
+}
+.w7-side-card strong { display: block; font-size: 22px; color: #EDF4EF; }
+.w7-side-card small { display: block; margin-top: 6px; font-size: 28px; line-height: 1.2; color: #8FA99B; }
+.w7-main { position: absolute; left: 260px; top: 0; width: 1660px; height: 1080px; padding: 56px 62px; }
+.w7-crumb { font-size: 21px; color: #7F968B; font-weight: 750; }
+.w7-title { margin-top: 6px; font-family: 'Newsreader', serif; font-size: 54px; font-weight: 400; line-height: 1; color: #FFFDF8; }
+.w7-sub { margin-top: 10px; font-size: 24px; color: #91A49B; font-weight: 600; }
+.w7-demo {
+  position: absolute; right: 62px; top: 60px; padding: 7px 12px; border-radius: 999px;
+  background: rgba(229,185,92,.13); color: #E5B95C; font-size: 20px; font-weight: 800;
+}
+.w7-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 28px; }
+.w7-kpi {
+  padding: 20px 22px; background: #15201B; border: 1px solid #2A3933; border-radius: 17px;
+}
+.w7-kpi span { display: block; font-size: 21px; font-weight: 750; color: #82978D; }
+.w7-kpi strong { display: block; margin-top: 6px; font-family: 'Newsreader', serif; font-size: 46px; line-height: .95; font-weight: 600; color: #FFFDF8; }
+.w7-kpi small { display: block; margin-top: 6px; font-size: 19px; color: #81958B; font-weight: 600; }
+.w7-chart {
+  position: absolute; left: 62px; top: 360px; width: 860px; height: 550px;
+  padding: 26px 30px; background: #15201B; border: 1px solid #2A3933; border-radius: 20px;
+}
+.w7-card-kicker { font-size: 20px; font-weight: 800; letter-spacing: .08em; color: #82978D; text-transform: uppercase; }
+.w7-card-title { margin-top: 5px; font-size: 31px; font-weight: 800; color: #EDF4EF; }
+.w7-bars { margin-top: 26px; display: flex; flex-direction: column; gap: 23px; }
+.w7-bar-row { display: grid; grid-template-columns: 274px 1fr 86px; gap: 16px; align-items: center; }
+.w7-bar-row span { font-size: 25px; font-weight: 750; color: #C4D5CD; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w7-bar-row strong { font-size: 26px; font-weight: 800; color: #FFFDF8; text-align: right; }
+.w7-track { height: 16px; border-radius: 99px; background: #24342D; overflow: hidden; }
+.w7-fill { height: 100%; border-radius: inherit; background: #72C79E; transform-origin: left center; }
+.w7-demog {
+  position: absolute; left: 960px; top: 360px; width: 640px; height: 238px;
+  padding: 25px 28px; background: #15201B; border: 1px solid #2A3933; border-radius: 20px;
+}
+.w7-bar-row.compact { grid-template-columns: 175px 1fr 88px; margin-top: 20px; }
+.w7-bar-row.compact span { font-size: 24px; }
+.w7-bar-row.compact strong { font-size: 24px; }
+.w7-context {
+  position: absolute; left: 960px; top: 625px; width: 640px; height: 285px;
+  padding: 25px 28px; background: #15201B; border: 1px solid #2A3933; border-radius: 20px;
+}
+.w7-context-title { margin-top: 4px; font-size: 28px; font-weight: 800; color: #EDF4EF; }
+.w7-signal {
+  display: flex; justify-content: space-between; gap: 16px; align-items: center;
+  margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #101A16;
+  border: 1px solid #26362F;
+}
+.w7-signal strong { display: block; font-size: 24px; color: #FFFDF8; font-weight: 750; }
+.w7-signal small { display: block; margin-top: 4px; font-size: 20px; color: #8FA49A; }
+.w7-signal .delta { font-size: 28px; font-weight: 800; white-space: nowrap; }
+.w7-signal .delta.up { color: #E2A070; }
+.w7-signal .delta.down { color: #8FA8C9; }
+.w7-context-foot { margin-top: 15px; font-size: 20px; font-weight: 700; color: #8FA49A; opacity: 0; }
+.w7-foot-note {
+  position: absolute; left: 62px; bottom: 46px; font-size: 20px; color: #7F9289; font-weight: 650;
+}
+
+</style>
+<div id="root" data-composition-id="workflow-w7" data-width="1920" data-height="1080" >
+
+<div class="w7-stage">
+  <div class="w7-app">
+    <aside class="w7-side">
+      <div class="w7-brand"><img src="assets/logo-mark.svg" alt=""><span>toplam</span></div>
+      <nav class="w7-nav">
+        <div class="w7-nav-item active">Overview</div>
+        <div class="w7-nav-item">Disease burden</div>
+        <div class="w7-nav-item">Geography</div>
+        <div class="w7-nav-item">Age &amp; sex</div>
+        <div class="w7-nav-item">Context signals</div>
+        <div class="w7-nav-item">Analysis exports</div>
+      </nav>
+      <div class="w7-side-card">
+        <strong>Aggregate-only plane</strong>
+        <small>No patient records.</small>
+      </div>
+    </aside>
+
+    <main class="w7-main">
+      <div class="w7-crumb">GOVERNMENT &nbsp;›&nbsp; NATIONAL SURVEILLANCE</div>
+      <div class="w7-title">National disease picture</div>
+      <div class="w7-sub">De-identified, facility-contributed counts unified to ICD-11</div>
+      <div class="w7-demo">SYNTHETIC DEMO DATA</div>
+
+      <div class="w7-kpis">
+        <div class="w7-kpi"><span>REPORTED CASES</span><strong>8,752</strong><small>12 months · 2026</small></div>
+        <div class="w7-kpi"><span>FACILITIES</span><strong>9</strong><small>Across 9 states</small></div>
+        <div class="w7-kpi"><span>LGAs WITH SAFE SIGNAL</span><strong>187</strong><small>Only cells meeting k=5</small></div>
+        <div class="w7-kpi"><span>CELLS WITHHELD</span><strong>41</strong><small>Below k=5</small></div>
+      </div>
+
+      <section class="w7-chart">
+        <div class="w7-card-kicker">Disease popularity</div>
+        <div class="w7-card-title">What is being reported most</div>
+        <div class="w7-bars">
+          <div class="w7-bar-row"><span>Malaria · 1F40</span><div class="w7-track"><div class="w7-fill" style="width:100%;"></div></div><strong>2,301</strong></div>
+          <div class="w7-bar-row"><span>Hypertension · BA00</span><div class="w7-track"><div class="w7-fill" style="width:63%;"></div></div><strong>1,450</strong></div>
+          <div class="w7-bar-row"><span>Type 2 diabetes · 5A11</span><div class="w7-track"><div class="w7-fill" style="width:38%;"></div></div><strong>878</strong></div>
+          <div class="w7-bar-row"><span>Pneumonia · CA40</span><div class="w7-track"><div class="w7-fill" style="width:25%;"></div></div><strong>581</strong></div>
+          <div class="w7-bar-row"><span>Typhoid fever · 1A07</span><div class="w7-track"><div class="w7-fill" style="width:23%;"></div></div><strong>526</strong></div>
+        </div>
+      </section>
+
+      <section class="w7-demog">
+        <div class="w7-card-kicker">Age &amp; sex</div>
+        <div class="w7-bar-row compact"><span>60+ years</span><div class="w7-track"><div class="w7-fill" style="width:72%;"></div></div><strong>2,463</strong></div>
+        <div class="w7-bar-row compact"><span>Female</span><div class="w7-track"><div class="w7-fill" style="width:100%;"></div></div><strong>4,658</strong></div>
+      </section>
+
+      <section class="w7-context">
+        <div class="w7-card-kicker">Context signals</div>
+        <div class="w7-context-title">Observed, not causal</div>
+        <div class="w7-signal">
+          <div><strong>HIV disease × New sexual partner: Yes</strong><small>40 cases · consistent with national context</small></div>
+          <div class="delta up">+24.1 pp</div>
+        </div>
+        <div class="w7-signal">
+          <div><strong>Depression × 7–8 hours sleep</strong><small>55 cases · lower than national share</small></div>
+          <div class="delta down">−25.3 pp</div>
+        </div>
+        <div class="w7-context-foot">National only · quarterly · k ≥ 10 · unadjusted</div>
+      </section>
+      <div class="w7-foot-note">Aggregate-only view · no patient identifiers · 41 cells withheld below k=5</div>
+    </main>
+  </div>
+</div>
+
+</div>
+<script>
+const D = 8.808;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.fromTo(".w7-app", { scale: 1.035 }, { scale: 1, duration: span(.12), ease: "power2.out" }, at(.01));
+tl.fromTo(".w7-kpi", { y: 14 }, { y: 0, duration: span(.09), stagger: span(.025), ease: "power4.out" }, at(.05));
+tl.fromTo(".w7-chart", { y: 14 }, { y: 0, duration: span(.10), ease: "power4.out" }, at(.08));
+tl.fromTo(".w7-chart .w7-fill", { scaleX: 0 }, { scaleX: 1, duration: span(.14), stagger: span(.03), ease: "power4.out" }, at(.24));
+tl.fromTo(".w7-demog", { y: 14 }, { y: 0, duration: span(.10), ease: "power4.out" }, at(.20));
+tl.fromTo(".w7-demog .w7-fill", { scaleX: 0 }, { scaleX: 1, duration: span(.14), stagger: span(.06), ease: "power4.out" }, at(.41));
+tl.fromTo(".w7-context", { y: 14 }, { y: 0, duration: span(.10), ease: "power4.out" }, at(.30));
+tl.fromTo(".w7-signal", { x: 18 }, { x: 0, duration: span(.08), stagger: span(.07), ease: "power4.out" }, at(.60));
+tl.fromTo(".w7-context-foot", { opacity: 0 }, { opacity: 1, duration: span(.07), ease: "power2.out" }, at(.76));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["workflow-w7"] = tl;
+tl.seek(0);
+</script>
+</template>

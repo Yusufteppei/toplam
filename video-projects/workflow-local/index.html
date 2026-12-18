@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      html, body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0E1714;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0E1714;
+      }
+      .scene-host {
+        width: 1920px;
+        height: 1080px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="72.764"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="workflow-w1" class="clip scene-host" data-composition-id="workflow-w1" data-composition-src="compositions/workflow-w1.html" data-start="0" data-duration="7.456" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="workflow-w2" class="clip scene-host" data-composition-id="workflow-w2" data-composition-src="compositions/workflow-w2.html" data-start="7.456" data-duration="14.073" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="workflow-w3" class="clip scene-host" data-composition-id="workflow-w3" data-composition-src="compositions/workflow-w3.html" data-start="21.529" data-duration="10.242" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="workflow-w4" class="clip scene-host" data-composition-id="workflow-w4" data-composition-src="compositions/workflow-w4.html" data-start="31.771" data-duration="9.128" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="workflow-w5" class="clip scene-host" data-composition-id="workflow-w5" data-composition-src="compositions/workflow-w5.html" data-start="40.899" data-duration="8.639" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="workflow-w6" class="clip scene-host" data-composition-id="workflow-w6" data-composition-src="compositions/workflow-w6.html" data-start="49.538" data-duration="8.78" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="workflow-w7" class="clip scene-host" data-composition-id="workflow-w7" data-composition-src="compositions/workflow-w7.html" data-start="58.318" data-duration="9.963" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="workflow-w8" class="clip scene-host" data-composition-id="workflow-w8" data-composition-src="compositions/workflow-w8.html" data-start="68.281" data-duration="4.483" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <audio id="vo-1" class="clip" src="assets/voice/workflow_w1_start.wav" data-start="0" data-duration="7.036" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-2" class="clip" src="assets/voice/workflow_w2_locations_diagnosis.wav" data-start="7.456" data-duration="13.653" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-3" class="clip" src="assets/voice/workflow_w3_context.wav" data-start="21.529" data-duration="9.822" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-4" class="clip" src="assets/voice/workflow_w4_privacy.wav" data-start="31.771" data-duration="8.707" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-5" class="clip" src="assets/voice/workflow_w5_offline.wav" data-start="40.899" data-duration="8.22" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-6" class="clip" src="assets/voice/workflow_w6_batch_ocr.wav" data-start="49.538" data-duration="8.359" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-7" class="clip" src="assets/voice/workflow_w7_government.wav" data-start="58.318" data-duration="9.543" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-8" class="clip" src="assets/voice/workflow_w8_end.wav" data-start="68.281" data-duration="3.483" data-track-index="1" data-volume="1"></audio>
+      <audio id="sfx-1" class="clip" src="assets/sfx/click.mp3" data-start="2.684" data-duration="0.4" data-track-index="2" data-volume="0.28"></audio>
+      <audio id="sfx-2" class="clip" src="assets/sfx/click.mp3" data-start="13.789" data-duration="0.4" data-track-index="2" data-volume="0.28"></audio>
+      <audio id="sfx-3" class="clip" src="assets/sfx/click.mp3" data-start="22.656" data-duration="0.4" data-track-index="2" data-volume="0.26"></audio>
+      <audio id="sfx-4" class="clip" src="assets/sfx/whoosh.mp3" data-start="31.591" data-duration="0.6" data-track-index="2" data-volume="0.22"></audio>
+      <audio id="sfx-5" class="clip" src="assets/sfx/click.mp3" data-start="54.894" data-duration="0.4" data-track-index="2" data-volume="0.26"></audio>
+      <audio id="sfx-6" class="clip" src="assets/sfx/whoosh.mp3" data-start="58.138" data-duration="0.6" data-track-index="2" data-volume="0.2"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

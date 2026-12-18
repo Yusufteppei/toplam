@@ -1,0 +1,94 @@
+{
+  "promo": {
+    "title": "Toplam — Every case counted",
+    "localVoice": "M2",
+    "yarngptVoice": "emma",
+    "lines": [
+      {
+        "id": "p1_hook",
+        "audioText": "Every hospital in Nigeria sees the same diseases. But ten different names for the same disease hide the national picture.",
+        "captionText": "Every hospital in Nigeria sees the same diseases. But ten different names for the same disease hide the national picture.",
+        "beat": "hook"
+      },
+      {
+        "id": "p2_icd11",
+        "audioText": "Toplam changes that. It turns everyday clinical language into the W H O I C D eleven standard.",
+        "captionText": "Toplam changes that. It turns everyday clinical language into the WHO ICD-11 standard.",
+        "beat": "reveal"
+      },
+      {
+        "id": "p3_privacy",
+        "audioText": "Patient names stay inside the hospital. Government sees only de-identified counts, protected by strict privacy thresholds.",
+        "captionText": "Patient names stay inside the hospital. Government sees only de-identified counts, protected by strict privacy thresholds.",
+        "beat": "privacy"
+      },
+      {
+        "id": "p4_workflow",
+        "audioText": "Toplam keeps working offline, reads printed registers, and shows the habits and conditions shaping each diagnosis.",
+        "captionText": "Toplam keeps working offline, reads printed registers, and shows the habits and conditions shaping each diagnosis.",
+        "beat": "proof"
+      },
+      {
+        "id": "p5_claim",
+        "audioText": "One comparable national picture, built for Nigeria. This is Toplam.",
+        "captionText": "One comparable national picture, built for Nigeria. This is Toplam.",
+        "beat": "payoff"
+      }
+    ]
+  },
+  "workflow": {
+    "title": "Toplam — Facility workflow",
+    "localVoice": "M4",
+    "yarngptVoice": "jude",
+    "lines": [
+      {
+        "id": "w1_start",
+        "audioText": "At the hospital, the day starts with one patient. Open New Encounter in Toplam and enter their details.",
+        "captionText": "At the hospital, the day starts with one patient. Open New Encounter in Toplam and enter their details.",
+        "beat": "start"
+      },
+      {
+        "id": "w2_locations_diagnosis",
+        "audioText": "Choose the state and local government from the searchable list. Then type the diagnosis the way your clinic speaks: high B P, malaria fever, or pulmonary T B. Toplam maps it to one I C D eleven code.",
+        "captionText": "Choose the state and local government from the searchable list. Then type the diagnosis the way your clinic speaks: high BP, malaria fever, or pulmonary TB. Toplam maps it to one ICD-11 code.",
+        "beat": "map"
+      },
+      {
+        "id": "w3_context",
+        "audioText": "If the patient consents, record recent habits, last exercise or sport, and sleep. For adults only, recent sexual health context can also be recorded.",
+        "captionText": "If the patient consents, record recent habits, last exercise or sport, and sleep. For adults only, recent sexual health context can also be recorded.",
+        "beat": "context"
+      },
+      {
+        "id": "w4_privacy",
+        "audioText": "Sensitive answers are hidden for under eighteens, never geotagged, and published only at national level with a higher privacy threshold.",
+        "captionText": "Sensitive answers are hidden for under-18s, never geotagged, and published only at national level with a higher privacy threshold.",
+        "beat": "privacy"
+      },
+      {
+        "id": "w5_offline",
+        "audioText": "If the internet drops, keep working. The encounter is saved on this device and syncs automatically when the connection returns.",
+        "captionText": "If the internet drops, keep working. The encounter is saved on this device and syncs automatically when the connection returns.",
+        "beat": "offline"
+      },
+      {
+        "id": "w6_batch_ocr",
+        "audioText": "Existing Excel registers and printed sheets can be imported too, using the same I C D eleven mapping and the same offline queue.",
+        "captionText": "Existing Excel registers and printed sheets can be imported too, using the same ICD-11 mapping and the same offline queue.",
+        "beat": "batch"
+      },
+      {
+        "id": "w7_government",
+        "audioText": "At the ministry, the government dashboard shows disease burden, place, age, sex, and observed context patterns, without exposing a single patient.",
+        "captionText": "At the ministry, the government dashboard shows disease burden, place, age, sex, and observed context patterns, without exposing a single patient.",
+        "beat": "government"
+      },
+      {
+        "id": "w8_end",
+        "audioText": "Record once. Count safely. This is Toplam.",
+        "captionText": "Record once. Count safely. This is Toplam.",
+        "beat": "end"
+      }
+    ]
+  }
+}

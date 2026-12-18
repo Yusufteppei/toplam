@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      html, body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #082D23;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #082D23;
+      }
+      .scene-host {
+        width: 1920px;
+        height: 1080px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="37.484"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="promo-s1" class="clip scene-host" data-composition-id="promo-s1" data-composition-src="compositions/promo-s1.html" data-start="0" data-duration="8.376" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="promo-s2" class="clip scene-host" data-composition-id="promo-s2" data-composition-src="compositions/promo-s2.html" data-start="8.376" data-duration="7.692" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="promo-s3" class="clip scene-host" data-composition-id="promo-s3" data-composition-src="compositions/promo-s3.html" data-start="16.068" data-duration="8.484" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="promo-s4" class="clip scene-host" data-composition-id="promo-s4" data-composition-src="compositions/promo-s4.html" data-start="24.552" data-duration="7.44" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="promo-s5" class="clip scene-host" data-composition-id="promo-s5" data-composition-src="compositions/promo-s5.html" data-start="31.992" data-duration="5.492" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <audio id="vo-1" class="clip" src="assets/voice/promo_p1_hook.wav" data-start="0" data-duration="7.956" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-2" class="clip" src="assets/voice/promo_p2_icd11.wav" data-start="8.376" data-duration="7.272" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-3" class="clip" src="assets/voice/promo_p3_privacy.wav" data-start="16.068" data-duration="8.064" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-4" class="clip" src="assets/voice/promo_p4_workflow.wav" data-start="24.552" data-duration="7.02" data-track-index="1" data-volume="1"></audio>
+      <audio id="vo-5" class="clip" src="assets/voice/promo_p5_claim.wav" data-start="31.992" data-duration="4.392" data-track-index="1" data-volume="1"></audio>
+      <audio id="sfx-1" class="clip" src="assets/sfx/whoosh.mp3" data-start="8.196" data-duration="0.6" data-track-index="2" data-volume="0.22"></audio>
+      <audio id="sfx-2" class="clip" src="assets/sfx/whoosh.mp3" data-start="24.372" data-duration="0.6" data-track-index="2" data-volume="0.2"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

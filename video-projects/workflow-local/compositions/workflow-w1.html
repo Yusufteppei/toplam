@@ -1,0 +1,90 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w1-stage {
+  position: absolute; inset: 0; background: #0E1714; overflow: hidden;
+}
+.w1-view {
+  position: absolute; inset: 0; transform-origin: 1520px 182px;
+}
+.w1-shot {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+  object-fit: cover;
+}
+.w1-highlight {
+  position: absolute; left: 1441px; top: 158px; width: 158px; height: 48px;
+  border: 3px solid #72C79E; border-radius: 14px; opacity: 0;
+  box-shadow: 0 0 0 7px rgba(114,199,158,.13); transform-origin: center center;
+}
+.w1-cursor {
+  left: 1740px; top: 900px;
+}
+.cursor-arrow {
+  position: absolute; z-index: 100; width: 46px; height: 58px; transform-origin: top left;
+}
+
+</style>
+<div id="root" data-composition-id="workflow-w1" data-width="1920" data-height="1080" >
+
+<div class="w1-stage">
+  <div class="w1-view" data-layout-allow-overflow>
+    <img class="w1-shot" src="assets/captures/facility-overview-dark-1920.png" alt="">
+    <div class="w1-highlight"></div>
+    <svg class="w1-cursor cursor-arrow" viewBox="0 0 46 58" aria-hidden="true"><path d="M4 3 L4 43 L15 33 L23 52 L32 48 L24 30 L39 29 Z" fill="#FFFDF8" stroke="#102D22" stroke-width="3" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+</div>
+<script>
+const D = 7.456;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.fromTo(".w1-view", { scale: 1.035 }, { scale: 1, duration: span(.16), ease: "power2.out" }, at(.01));
+tl.fromTo(".w1-highlight", { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: span(.08), ease: "power4.out" }, at(.12));
+tl.fromTo(".w1-cursor", { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: -220, y: -718, duration: span(.25), ease: "power2.inOut" }, at(.06));
+tl.to(".w1-cursor", { scale: .82, duration: span(.025), ease: "power2.in" }, at(.35));
+tl.to(".w1-cursor", { scale: 1, duration: span(.045), ease: "power2.out" }, at(.38));
+tl.to(".w1-highlight", { scale: .95, duration: span(.025), ease: "power2.in" }, at(.35));
+tl.to(".w1-highlight", { scale: 1, duration: span(.06), ease: "power2.out" }, at(.38));
+tl.to(".w1-view", { scale: 1.78, x: -560, y: 358, duration: span(.15), ease: "power2.inOut" }, at(.52));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["workflow-w1"] = tl;
+tl.seek(0);
+</script>
+</template>

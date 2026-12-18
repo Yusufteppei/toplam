@@ -1,0 +1,261 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+
+.app-stage {
+  position: absolute; inset: 0; background: #0E1714; color: #EDF4EF; overflow: hidden;
+}
+.app-sidebar {
+  position: absolute; left: 0; top: 0; width: 290px; height: 1080px;
+  background: #0B3328; border-right: 1px solid #1E3A2F; padding: 34px 22px;
+}
+.side-brand {
+  display: flex; align-items: center; gap: 15px; margin-bottom: 34px;
+}
+.side-brand img { width: 52px; height: 52px; }
+.side-brand span {
+  font-family: 'Newsreader', serif; font-size: 44px; font-weight: 600; color: #FFFDF8;
+}
+.side-facility {
+  background: #102E24; border: 1px solid #25483A; border-radius: 16px;
+  padding: 17px 18px; margin-bottom: 30px;
+}
+.side-facility strong { display: block; font-size: 23px; color: #EDF4EF; line-height: 1.2; }
+.side-facility small { display: block; margin-top: 6px; font-size: 20px; color: #84A091; }
+.side-nav { display: flex; flex-direction: column; gap: 9px; }
+.side-item {
+  padding: 15px 18px; border-radius: 14px; color: #B7CAC0; font-size: 24px; font-weight: 700;
+}
+.side-item.active {
+  background: rgba(255,255,255,.11); color: #FFFDF8; box-shadow: inset 4px 0 0 #72C79E;
+}
+.side-privacy {
+  position: absolute; left: 22px; bottom: 30px; width: 246px; padding: 18px;
+  border: 1px solid #25483A; border-radius: 16px; background: rgba(255,255,255,.04);
+}
+.side-privacy strong { display: block; font-size: 23px; color: #EDF4EF; }
+.side-privacy small { display: block; margin-top: 7px; font-size: 20px; line-height: 1.35; color: #8FA99B; }
+.app-header {
+  position: absolute; left: 350px; top: 58px;
+}
+.app-crumb { font-size: 21px; font-weight: 750; color: #7F968B; }
+.app-header h1 {
+  margin-top: 7px; font-family: 'Newsreader', serif; font-size: 58px; line-height: 1;
+  font-weight: 400; color: #EDF4EF; letter-spacing: -.025em;
+}
+.app-sub { margin-top: 12px; font-size: 24px; color: #91A49B; font-weight: 600; }
+.cursor-arrow {
+  position: absolute; z-index: 100; width: 46px; height: 58px; transform-origin: top left;
+  filter: none;
+}
+
+.w3-app { position: absolute; inset: 0; transform-origin: center center; }
+.w3-card {
+  position: absolute; left: 350px; top: 205px; width: 1460px; height: 810px;
+  background: #15201B; border: 1px solid #2A3933; border-radius: 26px; padding: 34px 40px;
+  box-shadow: 0 20px 48px rgba(0,0,0,.16);
+}
+.w3-head {
+  display: flex; align-items: flex-start; gap: 20px;
+}
+.w3-icon {
+  width: 54px; height: 54px; border-radius: 14px; background: #3A221E;
+  color: #F0A5A0; display: flex; align-items: center; justify-content: center;
+  font-size: 34px; font-weight: 800; flex: 0 0 54px;
+}
+.w3-head h2 { font-size: 35px; font-weight: 800; color: #EDF4EF; line-height: 1.15; }
+.w3-head p { margin-top: 7px; font-size: 24px; line-height: 1.35; color: #91A49B; font-weight: 600; }
+.w3-consent {
+  position: absolute; left: 40px; top: 128px; width: 1380px; height: 112px;
+  padding: 22px 24px; display: flex; align-items: center; gap: 20px;
+  background: #12271F; border: 2px solid #2D5142; border-radius: 17px;
+}
+.w3-checkbox {
+  width: 44px; height: 44px; border-radius: 9px; border: 3px solid #3D5F50;
+  background: #0F1A16; display: flex; align-items: center; justify-content: center;
+  flex: 0 0 44px;
+}
+.w3-checkbox svg { width: 28px; height: 28px; opacity: 0; }
+.w3-consent strong { display: block; font-size: 28px; color: #EDF4EF; font-weight: 800; }
+.w3-consent small { display: block; margin-top: 6px; font-size: 22px; color: #9FB5AA; font-weight: 600; }
+.w3-fields {
+  position: absolute; left: 40px; top: 258px; width: 1380px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px 30px;
+}
+.w3-field {
+  min-height: 135px; opacity: 0;
+}
+.w3-field-label { font-size: 25px; color: #C4D5CD; font-weight: 750; margin-bottom: 8px; }
+.w3-select {
+  height: 76px; padding: 0 22px; background: #0F1A16; border: 2px solid #394B44;
+  border-radius: 15px; display: flex; align-items: center; justify-content: space-between;
+  font-size: 28px; font-weight: 700; color: #82968D;
+}
+.w3-select.has-value { color: #EDF4EF; }
+.w3-value { opacity: 0; }
+.w3-arrow { color: #879B92; font-size: 26px; }
+.w3-sensitive {
+  display: inline-flex; margin-top: 7px; padding: 4px 8px; border-radius: 7px;
+  background: rgba(226,160,112,.12); color: #E2A070; font-size: 20px; font-weight: 800;
+}
+.w3-foot {
+  position: absolute; left: 40px; bottom: 20px; width: 1380px; padding: 13px 18px;
+  border: 1px solid #2A3933; border-radius: 12px; background: #101915;
+  color: #9FB5AA; font-size: 23px; font-weight: 650; opacity: 0;
+}
+.w3-cursor { left: 1460px; top: 930px; }
+.w3-veil {
+  position: absolute; inset: 0; background: #72C79E; transform-origin: center bottom;
+  opacity: 0; z-index: 120;
+}
+
+</style>
+<div id="root" data-composition-id="workflow-w3" data-width="1920" data-height="1080" >
+
+<div class="app-stage">
+  <div class="w3-app">
+    
+<aside class="app-sidebar">
+  <div class="side-brand">
+    <img src="assets/logo-mark.svg" alt="">
+    <span>toplam</span>
+  </div>
+  <div class="side-facility">
+    <strong>Lagos University Teaching Hospital</strong>
+    <small>LUTH-LAG · Lagos</small>
+  </div>
+  <nav class="side-nav"><div class="side-item">Overview</div><div class="side-item">Patient records</div><div class="side-item active">New encounter</div><div class="side-item">Bulk & OCR import</div><div class="side-item">Sync Centre</div></nav>
+  <div class="side-privacy">
+    <strong>Two-plane privacy</strong>
+    <small>Patient records stay here; government sees aggregate cells only.</small>
+  </div>
+</aside>
+
+    <div class="app-header">
+      <div class="app-crumb">FACILITY PORTAL &nbsp;›&nbsp; LUTH-LAG</div>
+      <h1>New encounter</h1>
+      <div class="app-sub">Consent-based patient context</div>
+    </div>
+
+    <section class="w3-card">
+      <div class="w3-head">
+        <div class="w3-icon">+</div>
+        <div>
+          <h2>Patient context &amp; social determinants</h2>
+          <p>Optional answers help the nation observe patterns without exposing individuals or places.</p>
+        </div>
+      </div>
+      <div class="w3-consent">
+        <div class="w3-checkbox">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14 L11 21 L24 7" fill="none" stroke="#082D23" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <strong>Patient consents to de-identified context aggregation</strong>
+          <small>National by quarter · k ≥ 10 · no name, facility, state, LGA or exact date in the national aggregate</small>
+        </div>
+      </div>
+
+      <div class="w3-fields">
+        <div class="w3-field">
+          <div class="w3-field-label">Tobacco use</div>
+          <div class="w3-select"><span>Not recorded</span><span class="w3-arrow">⌄</span></div>
+        </div>
+        <div class="w3-field">
+          <div class="w3-field-label">Alcohol use</div>
+          <div class="w3-select"><span>Not recorded</span><span class="w3-arrow">⌄</span></div>
+        </div>
+        <div class="w3-field w3-exercise-field">
+          <div class="w3-field-label">Last exercise or sport</div>
+          <div class="w3-select"><span class="w3-exercise-old">Not recorded</span><span class="w3-exercise-new w3-value">Within the last week</span><span class="w3-arrow">⌄</span></div>
+        </div>
+        <div class="w3-field w3-sleep-field">
+          <div class="w3-field-label">Usual sleep</div>
+          <div class="w3-select"><span class="w3-sleep-old">Not recorded</span><span class="w3-sleep-new w3-value">7–8 hours</span><span class="w3-arrow">⌄</span></div>
+        </div>
+        <div class="w3-field">
+          <div class="w3-field-label">Last sexual intercourse</div>
+          <div class="w3-select has-value"><span>Prefer not to say</span><span class="w3-arrow">⌄</span></div>
+          <div class="w3-sensitive">Adult only · national aggregate</div>
+        </div>
+        <div class="w3-field">
+          <div class="w3-field-label">New sexual partner</div>
+          <div class="w3-select has-value"><span>Prefer not to say</span><span class="w3-arrow">⌄</span></div>
+          <div class="w3-sensitive">Adult only · national aggregate</div>
+        </div>
+      </div>
+      <div class="w3-foot">No free-text notes. Sensitive questions are hidden for patients under 18.</div>
+    </section>
+    <svg class="w3-cursor cursor-arrow" viewBox="0 0 46 58" aria-hidden="true"><path d="M4 3 L4 43 L15 33 L23 52 L32 48 L24 30 L39 29 Z" fill="#FFFDF8" stroke="#102D22" stroke-width="3" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="w3-veil" data-layout-allow-overflow></div>
+</div>
+
+</div>
+<script>
+const D = 10.104;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.fromTo(".w3-app", { scale: 1.025 }, { scale: 1, duration: span(.09), ease: "power2.out" }, at(.01));
+tl.fromTo(".w3-cursor", { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: -1020, y: -565, duration: span(.09), ease: "power2.inOut" }, at(.025));
+tl.to(".w3-cursor", { scale: .82, duration: span(.018), ease: "power2.in" }, at(.10));
+tl.to(".w3-cursor", { scale: 1, duration: span(.032), ease: "power2.out" }, at(.118));
+tl.to(".w3-checkbox", { backgroundColor: "#72C79E", borderColor: "#72C79E", duration: span(.045), ease: "power2.out" }, at(.118));
+tl.to(".w3-checkbox svg", { opacity: 1, duration: span(.04), ease: "power2.out" }, at(.135));
+tl.fromTo(".w3-field", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: span(.08), stagger: span(.025), ease: "power4.out" }, at(.17));
+
+tl.to(".w3-cursor", { x: -755, y: -273, duration: span(.09), ease: "power2.inOut" }, at(.295));
+tl.to(".w3-cursor", { scale: .82, duration: span(.018), ease: "power2.in" }, at(.37));
+tl.to(".w3-cursor", { scale: 1, duration: span(.032), ease: "power2.out" }, at(.388));
+tl.to(".w3-exercise-old", { opacity: 0, duration: span(.03), ease: "power2.out" }, at(.39));
+tl.to(".w3-exercise-new", { opacity: 1, duration: span(.045), ease: "power2.out" }, at(.40));
+
+tl.to(".w3-cursor", { x: -45, y: -273, duration: span(.09), ease: "power2.inOut" }, at(.49));
+tl.to(".w3-cursor", { scale: .82, duration: span(.018), ease: "power2.in" }, at(.56));
+tl.to(".w3-cursor", { scale: 1, duration: span(.032), ease: "power2.out" }, at(.578));
+tl.to(".w3-sleep-old", { opacity: 0, duration: span(.03), ease: "power2.out" }, at(.58));
+tl.to(".w3-sleep-new", { opacity: 1, duration: span(.045), ease: "power2.out" }, at(.59));
+tl.fromTo(".w3-foot", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: span(.08), ease: "power4.out" }, at(.60));
+
+tl.set(".w3-veil", { opacity: 1 }, at(.935));
+tl.fromTo(".w3-veil", { scaleY: 0 }, { scaleY: 1, duration: span(.065), ease: "power3.inOut" }, at(.935));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["workflow-w3"] = tl;
+tl.seek(0);
+</script>
+</template>

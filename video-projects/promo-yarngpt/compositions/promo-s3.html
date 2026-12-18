@@ -1,0 +1,161 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.p3-stage {
+  position: absolute; inset: 0; background: #082D23; color: #FFFDF8; overflow: hidden;
+}
+.p3-kicker {
+  position: absolute; left: 120px; top: 68px; font-size: 24px; font-weight: 800;
+  letter-spacing: .11em; color: #72C79E; text-transform: uppercase;
+}
+.p3-title {
+  position: absolute; left: 120px; top: 104px; font-family: 'Newsreader', serif;
+  font-size: 68px; line-height: 1; font-weight: 400; color: #FFFDF8;
+}
+.p3-facility {
+  position: absolute; left: 120px; top: 230px; width: 620px; height: 560px;
+  padding: 34px; border-radius: 26px; background: #103A2D; border: 2px solid #2B5747;
+  overflow: hidden;
+}
+.p3-plane-tag {
+  display: inline-flex; padding: 7px 13px; border-radius: 999px; background: rgba(114,199,158,.14);
+  color: #72C79E; font-size: 28px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+}
+.p3-facility h2 { font-size: 38px; margin-top: 24px; font-weight: 800; color: #FFFDF8; }
+.p3-data-row {
+  display: flex; justify-content: space-between; gap: 20px; padding: 17px 0;
+  border-bottom: 1px solid #284B3D; font-size: 27px; font-weight: 650; color: #C7D9D0;
+}
+.p3-data-row strong { color: #FFFDF8; font-weight: 800; }
+.p3-safe {
+  position: absolute; inset: 0; padding: 34px; border-radius: 26px;
+  background: rgba(16,58,45,.97); border: 3px solid #72C79E;
+}
+.p3-safe h2 { font-size: 38px; margin-top: 24px; margin-bottom: 14px; font-weight: 800; color: #FFFDF8; }
+.p3-safe-row {
+  display: flex; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid #284B3D;
+  font-size: 26px; color: #C7D9D0; font-weight: 700;
+}
+.p3-safe-row strong { color: #72C79E; }
+.p3-gate {
+  position: absolute; left: 798px; top: 230px; width: 8px; height: 560px;
+  background: #72C79E; box-shadow: 0 0 0 1px rgba(114,199,158,.25);
+}
+.p3-gate-label {
+  position: absolute; left: 675px; top: 172px; width: 350px; text-align: center;
+  color: #72C79E; font-size: 22px; font-weight: 800; letter-spacing: .07em;
+}
+.p3-gov {
+  position: absolute; left: 866px; top: 220px; width: 934px; height: 650px;
+  border-radius: 24px; overflow: hidden; background: #0F1512; border: 2px solid #2B5747;
+  box-shadow: 0 24px 60px rgba(0,0,0,.25);
+}
+.p3-gov img {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 68% 42%;
+}
+.p3-gov-cover {
+  position: absolute; inset: 0; background: #27332F; transform-origin: right center;
+}
+.p3-k {
+  position: absolute; right: 46px; bottom: 38px; padding: 16px 22px; border-radius: 14px;
+  background: #DCEFE6; color: #123B2E; font-size: 28px; font-weight: 800;
+}
+.p3-rules {
+  position: absolute; left: 120px; top: 850px; width: 1680px; padding: 25px 30px;
+  border-radius: 20px; background: #103A2D; border: 2px solid #2B5747;
+  text-align: center; font-size: 30px; font-weight: 800; letter-spacing: .04em;
+  color: #FFFDF8;
+}
+.p3-rules span { color: #72C79E; margin: 0 12px; }
+
+</style>
+<div id="root" data-composition-id="promo-s3" data-width="1920" data-height="1080" >
+
+<div class="p3-stage">
+  <div class="p3-kicker">Privacy by architecture</div>
+  <div class="p3-title">The map without the names.</div>
+
+  <div class="p3-facility">
+    <div class="p3-plane-tag">Facility plane</div>
+    <h2>SAMPLE Adaeze Okafor</h2>
+    <div class="p3-data-row"><span>Hospital no.</span><strong>LUTH-LAG-26-01088</strong></div>
+    <div class="p3-data-row"><span>Date of birth</span><strong>14/06/1990</strong></div>
+    <div class="p3-data-row"><span>Residence</span><strong>Mushin, Lagos</strong></div>
+    <div class="p3-data-row"><span>Diagnosis</span><strong>High BP → BA00</strong></div>
+    <div class="p3-safe">
+      <div class="p3-plane-tag">Aggregate fields</div>
+      <h2>What crosses the boundary</h2>
+      <div class="p3-safe-row"><span>Month</span><strong>2026-12</strong></div>
+      <div class="p3-safe-row"><span>Age band</span><strong>30–44</strong></div>
+      <div class="p3-safe-row"><span>Sex</span><strong>Female</strong></div>
+      <div class="p3-safe-row"><span>LGA</span><strong>Mushin</strong></div>
+      <div class="p3-safe-row"><span>ICD-11</span><strong>BA00</strong></div>
+    </div>
+  </div>
+
+  <div class="p3-gate"></div>
+  <div class="p3-gate-label">AGGREGATION GATE</div>
+
+  <div class="p3-gov" data-layout-allow-overflow>
+    <img src="assets/captures/admin-overview-dark-1920.png" alt="">
+    <div class="p3-gov-cover"></div>
+    <div class="p3-k">k=5 · 41 cells withheld</div>
+  </div>
+
+  <div class="p3-rules">NO NAMES <span>·</span> NO HOSPITAL NUMBERS <span>·</span> NO DATES OF BIRTH</div>
+</div>
+
+</div>
+<script>
+const D = 8.484;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.to(".p3-facility > .p3-plane-tag, .p3-facility > h2, .p3-facility > .p3-data-row", { opacity: 0, duration: span(.04), ease: "power2.out" }, at(.12));
+tl.fromTo(".p3-safe", { scaleX: 0 }, { scaleX: 1, duration: span(.18), ease: "power3.inOut" }, at(.16));
+tl.fromTo(".p3-safe-row", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: span(.09), stagger: span(.025), ease: "power3.out" }, at(.25));
+tl.to(".p3-gov-cover", { scaleX: 0, duration: span(.18), ease: "power3.inOut" }, at(.22));
+tl.fromTo(".p3-gov img", { scale: 1.06, x: 28 }, { scale: 1, x: 0, duration: span(.24), ease: "power2.out" }, at(.26));
+tl.fromTo(".p3-rules", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: span(.15), ease: "power4.out" }, at(.40));
+tl.fromTo(".p3-k", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: span(.11), ease: "power4.out" }, at(.76));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["promo-s3"] = tl;
+tl.seek(0);
+</script>
+</template>

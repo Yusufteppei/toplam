@@ -1,0 +1,306 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+
+.app-stage {
+  position: absolute; inset: 0; background: #0E1714; color: #EDF4EF; overflow: hidden;
+}
+.app-sidebar {
+  position: absolute; left: 0; top: 0; width: 290px; height: 1080px;
+  background: #0B3328; border-right: 1px solid #1E3A2F; padding: 34px 22px;
+}
+.side-brand {
+  display: flex; align-items: center; gap: 15px; margin-bottom: 34px;
+}
+.side-brand img { width: 52px; height: 52px; }
+.side-brand span {
+  font-family: 'Newsreader', serif; font-size: 44px; font-weight: 600; color: #FFFDF8;
+}
+.side-facility {
+  background: #102E24; border: 1px solid #25483A; border-radius: 16px;
+  padding: 17px 18px; margin-bottom: 30px;
+}
+.side-facility strong { display: block; font-size: 23px; color: #EDF4EF; line-height: 1.2; }
+.side-facility small { display: block; margin-top: 6px; font-size: 20px; color: #84A091; }
+.side-nav { display: flex; flex-direction: column; gap: 9px; }
+.side-item {
+  padding: 15px 18px; border-radius: 14px; color: #B7CAC0; font-size: 24px; font-weight: 700;
+}
+.side-item.active {
+  background: rgba(255,255,255,.11); color: #FFFDF8; box-shadow: inset 4px 0 0 #72C79E;
+}
+.side-privacy {
+  position: absolute; left: 22px; bottom: 30px; width: 246px; padding: 18px;
+  border: 1px solid #25483A; border-radius: 16px; background: rgba(255,255,255,.04);
+}
+.side-privacy strong { display: block; font-size: 23px; color: #EDF4EF; }
+.side-privacy small { display: block; margin-top: 7px; font-size: 20px; line-height: 1.35; color: #8FA99B; }
+.app-header {
+  position: absolute; left: 350px; top: 58px;
+}
+.app-crumb { font-size: 21px; font-weight: 750; color: #7F968B; }
+.app-header h1 {
+  margin-top: 7px; font-family: 'Newsreader', serif; font-size: 58px; line-height: 1;
+  font-weight: 400; color: #EDF4EF; letter-spacing: -.025em;
+}
+.app-sub { margin-top: 12px; font-size: 24px; color: #91A49B; font-weight: 600; }
+.cursor-arrow {
+  position: absolute; z-index: 100; width: 46px; height: 58px; transform-origin: top left;
+  filter: none;
+}
+
+.w2-app { position: absolute; inset: 0; transform-origin: center center; }
+.w2-card {
+  position: absolute; top: 215px; height: 780px; background: #15201B;
+  border: 1px solid #2A3933; border-radius: 26px; padding: 34px 36px;
+  box-shadow: 0 20px 48px rgba(0,0,0,.16);
+}
+.w2-residence { left: 350px; width: 680px; }
+.w2-diagnosis { left: 1060px; width: 780px; }
+.w2-card h2 {
+  font-size: 34px; line-height: 1.1; font-weight: 800; color: #EDF4EF;
+}
+.w2-card-sub { margin-top: 8px; font-size: 23px; line-height: 1.3; color: #91A49B; font-weight: 600; }
+.w2-field {
+  position: absolute; left: 36px; width: 608px;
+}
+.w2-field.dx { width: 708px; }
+.w2-label {
+  font-size: 25px; color: #C4D5CD; font-weight: 750; margin-bottom: 9px;
+}
+.w2-input {
+  position: relative; height: 80px; padding: 0 24px; border: 2px solid #394B44;
+  border-radius: 16px; background: #0F1A16; display: flex; align-items: center;
+  font-size: 30px; font-weight: 700; color: #EDF4EF; overflow: hidden;
+}
+.w2-input .placeholder { color: #7F9289; font-weight: 550; }
+.w2-state { top: 130px; }
+.w2-lga { top: 278px; }
+.w2-date { top: 426px; }
+.w2-outcome { top: 574px; }
+.w2-dx-field { top: 128px; }
+.w2-menu {
+  position: absolute; left: 36px; width: 608px; padding: 8px; border-radius: 16px;
+  background: #101915; border: 2px solid #3B4C45; box-shadow: 0 20px 42px rgba(0,0,0,.34);
+  opacity: 0; z-index: 12;
+}
+.w2-state-menu { top: 242px; height: 166px; }
+.w2-lga-menu { top: 390px; height: 166px; }
+.w2-dx-menu { left: 36px; top: 238px; width: 708px; height: 234px; }
+.w2-option {
+  height: 74px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px; border-radius: 11px; font-size: 28px; font-weight: 700; color: #EDF4EF;
+}
+.w2-dx-option {
+  height: 70px; display: flex; align-items: center; gap: 14px; padding: 0 16px;
+  border-radius: 11px; font-size: 27px; font-weight: 700; color: #EDF4EF;
+}
+.w2-option.active, .w2-dx-option.active { background: rgba(114,199,158,.14); color: #72C79E; }
+.w2-code {
+  display: inline-flex; padding: 6px 10px; border-radius: 9px; background: #1B392D;
+  color: #72C79E; font-size: 23px; font-weight: 800;
+}
+.w2-dx-input {
+  position: absolute; left: 36px; top: 128px; width: 708px;
+}
+.w2-type-chars { display: flex; align-items: center; }
+.w2-type-chars span { opacity: 0; }
+.w2-mapping {
+  position: absolute; left: 36px; top: 506px; width: 708px; padding: 24px;
+  border-radius: 18px; background: #10271F; border: 2px solid #2D5142; opacity: 0;
+}
+.w2-mapping-row { display: flex; align-items: center; gap: 14px; font-size: 31px; font-weight: 800; }
+.w2-mapping-row .mint { color: #72C79E; }
+.w2-mapping-row .arrow { color: #E2A070; }
+.w2-mapping-sub { margin-top: 10px; font-size: 25px; color: #B7CAC0; font-weight: 600; }
+.w2-examples {
+  position: absolute; left: 36px; top: 648px; width: 708px; opacity: 0;
+}
+.w2-example-row {
+  display: flex; justify-content: space-between; gap: 12px; font-size: 26px;
+  color: #D4E2DB; font-weight: 650; padding: 7px 0;
+}
+.w2-example-row strong { color: #72C79E; }
+.w2-audit {
+  position: absolute; left: 36px; top: 744px; width: 708px; padding: 14px 18px;
+  border: 1px solid #2A3933; border-radius: 12px; background: #101915;
+  color: #9FB5AA; font-size: 23px; font-weight: 650; opacity: 0;
+}
+.w2-cursor { left: 1470px; top: 950px; }
+
+</style>
+<div id="root" data-composition-id="workflow-w2" data-width="1920" data-height="1080" >
+
+<div class="app-stage">
+  <div class="w2-app">
+    
+<aside class="app-sidebar">
+  <div class="side-brand">
+    <img src="assets/logo-mark.svg" alt="">
+    <span>toplam</span>
+  </div>
+  <div class="side-facility">
+    <strong>Lagos University Teaching Hospital</strong>
+    <small>LUTH-LAG · Lagos</small>
+  </div>
+  <nav class="side-nav"><div class="side-item">Overview</div><div class="side-item">Patient records</div><div class="side-item active">New encounter</div><div class="side-item">Bulk & OCR import</div><div class="side-item">Sync Centre</div></nav>
+  <div class="side-privacy">
+    <strong>Two-plane privacy</strong>
+    <small>Patient records stay here; government sees aggregate cells only.</small>
+  </div>
+</aside>
+
+    <div class="app-header">
+      <div class="app-crumb">FACILITY PORTAL &nbsp;›&nbsp; LUTH-LAG</div>
+      <h1>New encounter</h1>
+      <div class="app-sub">Searchable locations and ICD-11 normalisation</div>
+    </div>
+
+    <section class="w2-card w2-residence">
+      <h2>Residence &amp; encounter</h2>
+      <div class="w2-card-sub">Searchable Nigerian states and LGAs</div>
+
+      <div class="w2-field w2-state">
+        <div class="w2-label">State</div>
+        <div class="w2-input">
+          <span class="w2-state-placeholder placeholder">Type a state or FCT…</span>
+          <span class="w2-state-value" style="opacity:0;">Lagos</span>
+        </div>
+      </div>
+      <div class="w2-menu w2-state-menu" data-layout-allow-overlap data-layout-allow-occlusion>
+        <div class="w2-option active"><span>Lagos</span><span class="w2-code">LAG</span></div>
+        <div class="w2-option"><span>Kano</span><span class="w2-code">KAN</span></div>
+        <div class="w2-option"><span>Oyo</span><span class="w2-code">OYO</span></div>
+      </div>
+
+      <div class="w2-field w2-lga">
+        <div class="w2-label">Local government area</div>
+        <div class="w2-input">
+          <span class="w2-lga-placeholder placeholder">Search LGAs…</span>
+          <span class="w2-lga-value" style="opacity:0;">Mushin</span>
+        </div>
+      </div>
+      <div class="w2-menu w2-lga-menu" data-layout-allow-overlap data-layout-allow-occlusion>
+        <div class="w2-option active"><span>Mushin</span><span class="w2-code">MUS</span></div>
+        <div class="w2-option"><span>Ikeja</span><span class="w2-code">IKJ</span></div>
+        <div class="w2-option"><span>Surulere</span><span class="w2-code">LSR</span></div>
+      </div>
+
+      <div class="w2-field w2-date">
+        <div class="w2-label">Encounter date</div>
+        <div class="w2-input">2026-12-18</div>
+      </div>
+      <div class="w2-field w2-outcome">
+        <div class="w2-label">Outcome</div>
+        <div class="w2-input">Treated</div>
+      </div>
+    </section>
+
+    <section class="w2-card w2-diagnosis">
+      <h2>Diagnosis &amp; ICD-11 normalisation</h2>
+      <div class="w2-card-sub">Type familiar clinical wording. Choose the reviewed match.</div>
+
+      <div class="w2-dx-input">
+        <div class="w2-label">Primary diagnosis</div>
+        <div class="w2-input">
+          <span class="w2-dx-placeholder placeholder">Search malaria, high BP, TB, ICD-11 code…</span>
+          <span class="w2-type-chars">
+            <span>H</span><span>i</span><span>g</span><span>h</span><span>&nbsp;</span><span>B</span><span>P</span>
+          </span>
+        </div>
+      </div>
+      <div class="w2-menu w2-dx-menu" data-layout-allow-overlap data-layout-allow-occlusion>
+        <div class="w2-dx-option active"><span class="w2-code">BA00</span><span>Essential hypertension</span></div>
+        <div class="w2-dx-option"><span class="w2-code">1F40</span><span>Malaria due to P. falciparum</span></div>
+        <div class="w2-dx-option"><span class="w2-code">5A11</span><span>Type 2 diabetes mellitus</span></div>
+      </div>
+
+      <div class="w2-mapping">
+        <div class="w2-mapping-row"><span>“High BP”</span><span class="arrow">→</span><span class="mint">BA00</span></div>
+        <div class="w2-mapping-sub">Essential hypertension · normalised to ICD-11</div>
+      </div>
+
+      <div class="w2-examples">
+        <div class="w2-example-row"><span>Malaria fever</span><strong>1F40</strong></div>
+        <div class="w2-example-row"><span>Pulmonary TB</span><strong>1B10</strong></div>
+      </div>
+
+      <div class="w2-audit">Original wording “High BP” kept for audit · aggregate keyed by BA00</div>
+    </section>
+    <svg class="w2-cursor cursor-arrow" viewBox="0 0 46 58" aria-hidden="true"><path d="M4 3 L4 43 L15 33 L23 52 L32 48 L24 30 L39 29 Z" fill="#FFFDF8" stroke="#102D22" stroke-width="3" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+</div>
+<script>
+const D = 15.756;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.fromTo(".w2-app", { scale: 1.035 }, { scale: 1, duration: span(.10), ease: "power2.out" }, at(.01));
+tl.fromTo(".w2-state-menu", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: span(.05), ease: "power3.out" }, at(.02));
+tl.fromTo(".w2-cursor", { opacity: 0, x: -280, y: -180 }, { opacity: 1, x: -900, y: -445, duration: span(.10), ease: "power2.inOut" }, at(.02));
+tl.to(".w2-cursor", { scale: .82, duration: span(.018), ease: "power2.in" }, at(.105));
+tl.to(".w2-cursor", { scale: 1, duration: span(.032), ease: "power2.out" }, at(.123));
+tl.to(".w2-state-menu", { opacity: 0, y: -10, duration: span(.04), ease: "power3.in" }, at(.13));
+tl.to(".w2-state-placeholder", { opacity: 0, duration: span(.025), ease: "power2.out" }, at(.13));
+tl.fromTo(".w2-state-value", { opacity: 0 }, { opacity: 1, duration: span(.04), ease: "power2.out" }, at(.14));
+
+tl.fromTo(".w2-lga-menu", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: span(.05), ease: "power3.out" }, at(.165));
+tl.to(".w2-cursor", { x: -900, y: -300, duration: span(.10), ease: "power2.inOut" }, at(.165));
+tl.to(".w2-cursor", { scale: .82, duration: span(.018), ease: "power2.in" }, at(.245));
+tl.to(".w2-cursor", { scale: 1, duration: span(.032), ease: "power2.out" }, at(.263));
+tl.to(".w2-lga-menu", { opacity: 0, y: -10, duration: span(.04), ease: "power3.in" }, at(.27));
+tl.to(".w2-lga-placeholder", { opacity: 0, duration: span(.025), ease: "power2.out" }, at(.27));
+tl.fromTo(".w2-lga-value", { opacity: 0 }, { opacity: 1, duration: span(.04), ease: "power2.out" }, at(.28));
+
+tl.to(".w2-dx-placeholder", { opacity: 0, duration: span(.02), ease: "power2.out" }, at(.31));
+tl.to(".w2-type-chars span", { opacity: 1, duration: span(.003), stagger: span(.014), ease: "none" }, at(.315));
+tl.fromTo(".w2-dx-menu", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: span(.05), ease: "power3.out" }, at(.35));
+tl.to(".w2-cursor", { x: -140, y: -484, duration: span(.10), ease: "power2.inOut" }, at(.35));
+tl.to(".w2-cursor", { scale: .82, duration: span(.018), ease: "power2.in" }, at(.435));
+tl.to(".w2-cursor", { scale: 1, duration: span(.032), ease: "power2.out" }, at(.453));
+tl.to(".w2-dx-menu", { opacity: 0, y: -10, duration: span(.04), ease: "power3.in" }, at(.46));
+tl.fromTo(".w2-mapping", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: span(.07), ease: "power4.out" }, at(.48));
+tl.fromTo(".w2-examples", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: span(.07), ease: "power4.out" }, at(.60));
+tl.fromTo(".w2-audit", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: span(.07), ease: "power4.out" }, at(.77));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["workflow-w2"] = tl;
+tl.seek(0);
+</script>
+</template>

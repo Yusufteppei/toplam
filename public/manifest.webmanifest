@@ -1,0 +1,17 @@
+{
+  "name": "Toplam Health Intelligence",
+  "short_name": "Toplam",
+  "description": "Privacy-preserving, ICD-11 normalized disease surveillance for Nigerian health institutions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ec",
+  "theme_color": "#0b3d2e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.p4-stage {
+  position: absolute; inset: 0; background: #F7F4EC; color: #183128; overflow: hidden;
+}
+.p4-beat {
+  position: absolute; inset: 0;
+}
+.p4-a {
+  padding: 110px 120px;
+}
+.p4-kicker {
+  font-size: 28px; font-weight: 800; letter-spacing: .09em; color: #176B4C;
+  text-transform: uppercase; margin-bottom: 24px;
+}
+.p4-a h2, .p4-b h2 {
+  font-family: 'Newsreader', serif; font-size: 72px; line-height: .98; font-weight: 400;
+  letter-spacing: -.04em; max-width: 760px;
+}
+.p4-a-copy {
+  margin-top: 34px; max-width: 640px; font-size: 31px; line-height: 1.35; color: #4A6258; font-weight: 600;
+}
+.p4-sync-card {
+  position: absolute; right: 120px; top: 185px; width: 720px; height: 610px;
+  border-radius: 28px; background: #15201B; border: 2px solid #2A3933; overflow: hidden;
+}
+.p4-sync-head {
+  display: flex; justify-content: space-between; align-items: center; padding: 32px 36px;
+  border-bottom: 1px solid #2A3933; color: #EDF4EF; font-size: 28px; font-weight: 800;
+}
+.p4-pill {
+  padding: 8px 14px; border-radius: 999px; font-size: 28px; font-weight: 800;
+}
+.p4-pill.off { background: rgba(229,185,92,.15); color: #E5B95C; }
+.p4-sync-body {
+  position: absolute; inset: 100px 0 0 0; padding: 46px 40px;
+}
+.p4-queue-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center;
+  padding: 25px 24px; border-radius: 18px; background: #1B2B25; border: 1px solid #2A3933;
+}
+.p4-queue-row strong { font-size: 29px; color: #EDF4EF; display: block; }
+.p4-queue-row small { font-size: 28px; color: #91A49B; display: block; margin-top: 7px; }
+.p4-status {
+  padding: 8px 12px; border-radius: 10px; font-size: 28px; font-weight: 800;
+  background: rgba(229,185,92,.15); color: #E5B95C;
+}
+.p4-metric {
+  margin-top: 48px; font-family: 'Newsreader', serif; font-size: 96px; line-height: .9;
+  color: #72C79E;
+}
+.p4-metric-label {
+  font-size: 29px; font-weight: 700; color: #C7D9D0; margin-top: 10px;
+}
+.p4-sync-note {
+  margin-top: 42px; font-size: 28px; line-height: 1.35; color: #9FB5AA; font-weight: 600;
+}
+.p4-b {
+  padding: 100px 110px; opacity: 0;
+}
+.p4-sheet {
+  position: absolute; left: 110px; top: 290px; width: 790px; height: 410px;
+  border-radius: 20px; overflow: hidden; border: 2px solid #D8D4C9; background: #fff;
+  box-shadow: 0 18px 44px rgba(18,49,40,.12);
+}
+.p4-sheet img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%;
+}
+.p4-scan {
+  position: absolute; left: 110px; top: 290px; width: 790px; height: 7px;
+  background: #176B4C; box-shadow: 0 0 0 8px rgba(23,107,76,.12); opacity: 0;
+}
+.p4-b h2 {
+  position: absolute; left: 970px; top: 155px; max-width: 760px;
+}
+.p4-b-rows {
+  position: absolute; left: 970px; top: 355px; width: 820px; display: flex;
+  flex-direction: column; gap: 18px;
+}
+.p4-ocr-row {
+  display: grid; grid-template-columns: 1.25fr .9fr auto; gap: 18px; align-items: center;
+  padding: 21px 24px; background: #FFFDF8; border: 2px solid #DEDAD0; border-radius: 18px;
+}
+.p4-ocr-row strong { font-size: 28px; color: #183128; }
+.p4-ocr-row span { font-size: 28px; color: #536A60; font-weight: 700; }
+.p4-ocr-code {
+  padding: 8px 12px; border-radius: 10px; background: #DCEFE6; color: #176B4C;
+  font-size: 28px; font-weight: 800;
+}
+.p4-c {
+  background: #082D23; color: #FFFDF8; padding: 90px 120px; opacity: 0;
+}
+.p4-c .p4-kicker { color: #72C79E; }
+.p4-c h2 {
+  font-family: 'Newsreader', serif; font-size: 72px; line-height: 1; font-weight: 400;
+  letter-spacing: -.04em; color: #FFFDF8;
+}
+.p4-signals {
+  display: flex; flex-direction: column; gap: 21px; margin-top: 42px;
+}
+.p4-signal {
+  display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center;
+  padding: 28px 32px; border-radius: 22px; background: #103A2D; border: 2px solid #2B5747;
+}
+.p4-signal strong { font-size: 34px; color: #FFFDF8; display: block; }
+.p4-signal small { font-size: 28px; color: #A9BDB4; display: block; margin-top: 8px; }
+.p4-delta {
+  font-size: 44px; font-weight: 800; white-space: nowrap;
+}
+.p4-delta.up { color: #E2A070; }
+.p4-delta.down { color: #8FA8C9; }
+.p4-c-foot {
+  margin-top: 26px; font-size: 28px; font-weight: 700; color: #A9BDB4;
+}
+
+</style>
+<div id="root" data-composition-id="promo-s4" data-width="1920" data-height="1080" >
+
+<div class="p4-stage">
+  <div class="p4-beat p4-a">
+    <div class="p4-kicker">Resilience</div>
+    <h2>The network drops.<br>The record doesn't.</h2>
+    <div class="p4-a-copy">Every submission is saved on this device before the network is contacted.</div>
+    <div class="p4-sync-card">
+      <div class="p4-sync-head">
+        <span>Sync Centre</span>
+        <span class="p4-pill off">OFFLINE</span>
+      </div>
+      <div class="p4-sync-body">
+        <div class="p4-queue-row">
+          <div>
+            <strong>SAMPLE Adaeze Okafor</strong>
+            <small>LUTH-LAG-26-01088 · 1F40</small>
+          </div>
+          <span class="p4-status">Pending</span>
+        </div>
+        <div class="p4-metric">1</div>
+        <div class="p4-metric-label">record queued on this device</div>
+        <div class="p4-sync-note">Stable ID · auto-syncs on reconnect</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p4-beat p4-b">
+    <div class="p4-kicker" style="position:absolute;left:970px;top:100px;margin:0;">Printed registers</div>
+    <h2>A photograph becomes structured rows.</h2>
+    <div class="p4-sheet">
+      <img src="assets/sample-register.png" alt="">
+    </div>
+    <div class="p4-scan"></div>
+    <div class="p4-b-rows">
+      <div class="p4-ocr-row"><strong>SAMPLE Adaeze Okafor</strong><span>Malaria fever</span><span class="p4-ocr-code">1F40</span></div>
+      <div class="p4-ocr-row"><strong>SAMPLE Musa Ibrahim</strong><span>High BP</span><span class="p4-ocr-code">BA00</span></div>
+      <div class="p4-ocr-row"><strong>SAMPLE Ngozi Eze</strong><span>Typhoid fever</span><span class="p4-ocr-code">1A07</span></div>
+    </div>
+  </div>
+
+  <div class="p4-beat p4-c">
+    <div class="p4-kicker">Consented context</div>
+    <h2>What is shaping the disease.</h2>
+    <div class="p4-signals">
+      <div class="p4-signal">
+        <div><strong>HIV disease × New sexual partner: Yes</strong><small>40 of 98 responses · national share 16.7%</small></div>
+        <div class="p4-delta up">+24.1 pp</div>
+      </div>
+      <div class="p4-signal">
+        <div><strong>Depression × 7–8 hours sleep</strong><small>55 of 262 responses · national share 46.3%</small></div>
+        <div class="p4-delta down">−25.3 pp</div>
+      </div>
+    </div>
+    <div class="p4-c-foot">Observed · not causal · national k≥10</div>
+  </div>
+</div>
+
+</div>
+<script>
+const D = 7.44;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.fromTo(".p4-a h2", { x: -24 }, { x: 0, duration: span(.12), ease: "power4.out" }, at(.01));
+tl.fromTo(".p4-sync-card", { x: 40 }, { x: 0, duration: span(.14), ease: "power4.out" }, at(.02));
+tl.to(".p4-a", { opacity: 0, x: -.04 * 1920, duration: span(.07), ease: "power3.in" }, at(.31));
+tl.to(".p4-b", { opacity: 1, duration: span(.04), ease: "power2.out" }, at(.33));
+tl.fromTo(".p4-b h2", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: span(.11), ease: "power4.out" }, at(.34));
+tl.fromTo(".p4-b-rows .p4-ocr-row", { opacity: 0, x: 35 }, { opacity: 1, x: 0, duration: span(.08), stagger: span(.04), ease: "power4.out" }, at(.41));
+tl.set(".p4-scan", { opacity: 1 }, at(.38));
+tl.fromTo(".p4-scan", { y: 0 }, { y: 400, duration: span(.22), ease: "power2.inOut" }, at(.38));
+tl.to(".p4-b", { opacity: 0, duration: span(.05), ease: "power2.in" }, at(.60));
+tl.to(".p4-c", { opacity: 1, duration: span(.05), ease: "power2.out" }, at(.62));
+tl.fromTo(".p4-c h2", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: span(.10), ease: "power4.out" }, at(.64));
+tl.fromTo(".p4-signal", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: span(.09), stagger: span(.05), ease: "power4.out" }, at(.69));
+tl.fromTo(".p4-c-foot", { opacity: 0 }, { opacity: 1, duration: span(.08), ease: "power2.out" }, at(.78));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["promo-s4"] = tl;
+tl.seek(0);
+</script>
+</template>

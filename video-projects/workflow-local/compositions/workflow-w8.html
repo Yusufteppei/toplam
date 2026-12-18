@@ -1,0 +1,83 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w8-stage {
+  position: absolute; inset: 0; background: #082D23; color: #FFFDF8; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.w8-lockup { display: flex; align-items: center; gap: 30px; }
+.w8-mark { width: 118px; height: 118px; transform-origin: center center; }
+.w8-word {
+  font-family: 'Newsreader', serif; font-size: 128px; line-height: .9; font-weight: 600;
+  letter-spacing: -.035em; color: #FFFDF8; transform-origin: left center;
+}
+.w8-line {
+  margin-top: 44px; font-family: 'Newsreader', serif; font-size: 56px; font-weight: 400;
+  color: #72C79E; opacity: 0;
+}
+.w8-sub {
+  margin-top: 24px; font-size: 28px; color: #A9BDB4; font-weight: 650; opacity: 0;
+}
+
+</style>
+<div id="root" data-composition-id="workflow-w8" data-width="1920" data-height="1080" >
+
+<div class="w8-stage">
+  <div class="w8-lockup">
+    <img class="w8-mark" src="assets/logo-mark.svg" alt="Toplam">
+    <div class="w8-word">toplam</div>
+  </div>
+  <div class="w8-line">Record once. Count safely.</div>
+  <div class="w8-sub">Facility portal · Government portal</div>
+</div>
+
+</div>
+<script>
+const D = 4.483;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.fromTo(".w8-mark", { scale: 1.08, opacity: .8 }, { scale: 1, opacity: 1, duration: span(.10), ease: "power4.out" }, at(.01));
+tl.fromTo(".w8-word", { scaleX: 0 }, { scaleX: 1, duration: span(.14), ease: "power4.out" }, at(.05));
+tl.fromTo(".w8-line", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: span(.14), ease: "power4.out" }, at(.18));
+tl.fromTo(".w8-sub", { opacity: 0 }, { opacity: 1, duration: span(.10), ease: "power2.out" }, at(.29));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["workflow-w8"] = tl;
+tl.seek(0);
+</script>
+</template>

@@ -1,0 +1,142 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.p5-stage {
+  position: absolute; inset: 0; background: #082D23; color: #FFFDF8; overflow: hidden;
+}
+.p5-claim {
+  position: absolute; inset: 0; padding: 102px 120px;
+}
+.p5-kicker {
+  font-size: 28px; font-weight: 800; letter-spacing: .09em; color: #72C79E;
+  text-transform: uppercase; margin-bottom: 26px;
+}
+.p5-claim h1 {
+  font-family: 'Newsreader', serif; font-size: 94px; line-height: .94;
+  letter-spacing: -.045em; font-weight: 400; max-width: 860px; color: #FFFDF8;
+}
+.p5-claim h1 span { color: #72C79E; }
+.p5-built {
+  margin-top: 32px; font-family: 'Newsreader', serif; font-size: 56px; color: #E2A070;
+  font-weight: 400;
+}
+.p5-bars-card {
+  position: absolute; right: 120px; top: 190px; width: 690px; padding: 36px;
+  background: #103A2D; border: 2px solid #2B5747; border-radius: 26px;
+}
+.p5-bars-card h3 { font-size: 28px; font-weight: 800; color: #9FB5AA; margin-bottom: 26px; }
+.p5-bar-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 14px; margin-bottom: 28px;
+}
+.p5-bar-row strong { font-size: 28px; font-weight: 800; color: #FFFDF8; }
+.p5-bar-row span { font-size: 28px; font-weight: 700; color: #C7D9D0; }
+.p5-track {
+  grid-column: 1 / -1; height: 14px; background: #1F342C; border-radius: 99px; overflow: hidden;
+}
+.p5-fill {
+  height: 100%; background: #72C79E; border-radius: inherit; transform-origin: left center;
+}
+.p5-end {
+  position: absolute; inset: 0; background: #082D23; display: flex;
+  flex-direction: column; align-items: center; justify-content: center; opacity: 0;
+}
+.p5-lockup {
+  display: flex; align-items: center; gap: 34px;
+}
+.p5-mark { width: 120px; height: 120px; }
+.p5-word {
+  font-family: 'Newsreader', serif; font-size: 132px; line-height: 1.02;
+  font-weight: 600; color: #FFFDF8; letter-spacing: -.035em; overflow: visible;
+  padding: .04em 0 .09em;
+}
+.p5-tagline {
+  margin-top: 42px; font-family: 'Newsreader', serif; font-size: 56px;
+  color: #72C79E; text-align: center;
+}
+.p5-subline {
+  margin-top: 24px; font-size: 28px; color: #9FB5AA; font-weight: 650;
+}
+
+</style>
+<div id="root" data-composition-id="promo-s5" data-width="1920" data-height="1080" >
+
+<div class="p5-stage">
+  <div class="p5-claim">
+    <div class="p5-kicker">One national picture</div>
+    <h1>One comparable<br><span>national picture.</span></h1>
+    <div class="p5-built">Built for Nigeria.</div>
+    <div class="p5-bars-card">
+      <h3>REPORTED IN THE DEMO AGGREGATE</h3>
+      <div class="p5-bar-row"><strong>Malaria</strong><span>2,301 · 1F40</span><div class="p5-track"><div class="p5-fill" style="width:100%;"></div></div></div>
+      <div class="p5-bar-row"><strong>Hypertension</strong><span>1,450 · BA00</span><div class="p5-track"><div class="p5-fill" style="width:63%;"></div></div></div>
+      <div class="p5-bar-row"><strong>Type 2 diabetes</strong><span>878 · 5A11</span><div class="p5-track"><div class="p5-fill" style="width:38%;"></div></div></div>
+      <div class="p5-bar-row"><strong>Pneumonia</strong><span>581 · CA40</span><div class="p5-track"><div class="p5-fill" style="width:25%;"></div></div></div>
+    </div>
+  </div>
+  <div class="p5-end">
+    <div class="p5-lockup">
+      <img class="p5-mark" src="assets/logo-mark.svg" alt="Toplam">
+      <div class="p5-word">toplam</div>
+    </div>
+    <div class="p5-tagline">Every case counted. No one exposed.</div>
+    <div class="p5-subline">Built for Nigeria's health institutions</div>
+  </div>
+</div>
+
+</div>
+<script>
+const D = 6.115;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.set(".p5-end", { opacity: 0 }, 0);
+tl.fromTo(".p5-claim h1", { y: 18 }, { y: 0, duration: span(.11), ease: "power4.out" }, at(.01));
+tl.fromTo(".p5-built", { x: -18 }, { x: 0, duration: span(.09), ease: "power4.out" }, at(.05));
+tl.fromTo(".p5-bars-card", { x: 32 }, { x: 0, duration: span(.12), ease: "power4.out" }, at(.03));
+tl.fromTo(".p5-fill", { scaleX: 0 }, { scaleX: 1, duration: span(.15), stagger: span(.025), ease: "power4.out" }, at(.07));
+tl.to(".p5-claim", { opacity: 0, y: -18, duration: span(.08), ease: "power3.in" }, at(.32));
+tl.set(".p5-end", { opacity: 1 }, at(.36));
+tl.fromTo(".p5-mark", { scale: .72, opacity: 0 }, { scale: 1, opacity: 1, duration: span(.10), ease: "power4.out" }, at(.38));
+tl.fromTo(".p5-word", { scaleX: 0 }, { scaleX: 1, duration: span(.11), ease: "power4.out" }, at(.42));
+tl.fromTo(".p5-tagline", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: span(.10), ease: "power4.out" }, at(.52));
+tl.fromTo(".p5-subline", { opacity: 0 }, { opacity: 1, duration: span(.08), ease: "power2.out" }, at(.60));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["promo-s5"] = tl;
+tl.seek(0);
+</script>
+</template>

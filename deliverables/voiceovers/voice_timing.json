@@ -1,0 +1,202 @@
+{
+  "local": {
+    "promo": {
+      "provider": "local-supertonic-3",
+      "voice": "M2",
+      "voice_gender": "male",
+      "full_audio": "deliverables/voiceovers/local/promo_full.wav",
+      "full_mp3": "deliverables/voiceovers/local/promo_full.mp3",
+      "lines": [
+        {
+          "file": "deliverables/voiceovers/local/promo_p1_hook.wav",
+          "start": 0.0,
+          "duration": 8.29,
+          "end": 8.29
+        },
+        {
+          "file": "deliverables/voiceovers/local/promo_p2_icd11.wav",
+          "start": 8.71,
+          "duration": 6.827,
+          "end": 15.536
+        },
+        {
+          "file": "deliverables/voiceovers/local/promo_p3_privacy.wav",
+          "start": 15.956,
+          "duration": 8.638,
+          "end": 24.594
+        },
+        {
+          "file": "deliverables/voiceovers/local/promo_p4_workflow.wav",
+          "start": 25.014,
+          "duration": 7.872,
+          "end": 32.886
+        },
+        {
+          "file": "deliverables/voiceovers/local/promo_p5_claim.wav",
+          "start": 33.306,
+          "duration": 5.016,
+          "end": 38.321
+        }
+      ],
+      "total_duration_s": 38.321
+    },
+    "workflow": {
+      "provider": "local-supertonic-3",
+      "voice": "M4",
+      "voice_gender": "male",
+      "full_audio": "deliverables/voiceovers/local/workflow_full.wav",
+      "full_mp3": "deliverables/voiceovers/local/workflow_full.mp3",
+      "lines": [
+        {
+          "file": "deliverables/voiceovers/local/workflow_w1_start.wav",
+          "start": 0.0,
+          "duration": 7.036,
+          "end": 7.036
+        },
+        {
+          "file": "deliverables/voiceovers/local/workflow_w2_locations_diagnosis.wav",
+          "start": 7.456,
+          "duration": 13.653,
+          "end": 21.109
+        },
+        {
+          "file": "deliverables/voiceovers/local/workflow_w3_context.wav",
+          "start": 21.529,
+          "duration": 9.822,
+          "end": 31.351
+        },
+        {
+          "file": "deliverables/voiceovers/local/workflow_w4_privacy.wav",
+          "start": 31.771,
+          "duration": 8.707,
+          "end": 40.479
+        },
+        {
+          "file": "deliverables/voiceovers/local/workflow_w5_offline.wav",
+          "start": 40.899,
+          "duration": 8.22,
+          "end": 49.118
+        },
+        {
+          "file": "deliverables/voiceovers/local/workflow_w6_batch_ocr.wav",
+          "start": 49.538,
+          "duration": 8.359,
+          "end": 57.898
+        },
+        {
+          "file": "deliverables/voiceovers/local/workflow_w7_government.wav",
+          "start": 58.318,
+          "duration": 9.543,
+          "end": 67.861
+        },
+        {
+          "file": "deliverables/voiceovers/local/workflow_w8_end.wav",
+          "start": 68.281,
+          "duration": 3.483,
+          "end": 71.764
+        }
+      ],
+      "total_duration_s": 71.764
+    }
+  },
+  "yarngpt": {
+    "promo": {
+      "provider": "yarngpt",
+      "voice": "emma",
+      "voice_gender": "male",
+      "full_audio": "deliverables/voiceovers/yarngpt/promo_full.wav",
+      "full_mp3": "deliverables/voiceovers/yarngpt/promo_full.mp3",
+      "lines": [
+        {
+          "file": "deliverables/voiceovers/yarngpt/promo_p1_hook.wav",
+          "start": 0.0,
+          "duration": 7.956,
+          "end": 7.956
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/promo_p2_icd11.wav",
+          "start": 8.376,
+          "duration": 7.272,
+          "end": 15.648
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/promo_p3_privacy.wav",
+          "start": 16.068,
+          "duration": 8.064,
+          "end": 24.132
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/promo_p4_workflow.wav",
+          "start": 24.552,
+          "duration": 7.02,
+          "end": 31.572
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/promo_p5_claim.wav",
+          "start": 31.992,
+          "duration": 4.392,
+          "end": 36.384
+        }
+      ],
+      "total_duration_s": 36.384
+    },
+    "workflow": {
+      "provider": "yarngpt",
+      "voice": "jude",
+      "voice_gender": "male",
+      "full_audio": "deliverables/voiceovers/yarngpt/workflow_full.wav",
+      "full_mp3": "deliverables/voiceovers/yarngpt/workflow_full.mp3",
+      "lines": [
+        {
+          "file": "deliverables/voiceovers/yarngpt/workflow_w1_start.wav",
+          "start": 0.0,
+          "duration": 6.912,
+          "end": 6.912
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/workflow_w2_locations_diagnosis.wav",
+          "start": 7.332,
+          "duration": 15.336,
+          "end": 22.668
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/workflow_w3_context.wav",
+          "start": 23.088,
+          "duration": 9.684,
+          "end": 32.772
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/workflow_w4_privacy.wav",
+          "start": 33.192,
+          "duration": 7.884,
+          "end": 41.076
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/workflow_w5_offline.wav",
+          "start": 41.496,
+          "duration": 6.732,
+          "end": 48.228
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/workflow_w6_batch_ocr.wav",
+          "start": 48.648,
+          "duration": 8.244,
+          "end": 56.892
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/workflow_w7_government.wav",
+          "start": 57.312,
+          "duration": 8.388,
+          "end": 65.7
+        },
+        {
+          "file": "deliverables/voiceovers/yarngpt/workflow_w8_end.wav",
+          "start": 66.12,
+          "duration": 2.916,
+          "end": 69.036
+        }
+      ],
+      "total_duration_s": 69.036
+    }
+  }
+}

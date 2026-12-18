@@ -1,0 +1,155 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.p1-stage {
+  position: absolute; inset: 0; background: #082D23; color: #FFFDF8; overflow: hidden;
+}
+.p1-left {
+  position: absolute; left: 120px; top: 142px; width: 820px;
+}
+.p1-kicker {
+  font-size: 28px; font-weight: 800; letter-spacing: .10em; color: #72C79E;
+  text-transform: uppercase; margin-bottom: 34px;
+}
+.p1-title {
+  font-family: 'Newsreader', serif; font-size: 102px; line-height: .94;
+  letter-spacing: -.045em; font-weight: 400; color: #FFFDF8;
+}
+.p1-title .p1-clay { color: #E2A070; }
+.p1-rule {
+  width: 360px; height: 6px; margin-top: 26px; border-radius: 99px;
+  background: #E2A070; transform-origin: left center;
+}
+.p1-zero-row {
+  display: flex; align-items: baseline; gap: 24px; margin-top: 58px;
+}
+.p1-zero {
+  font-family: 'Newsreader', serif; font-size: 132px; line-height: .8;
+  color: #E2A070; font-weight: 600;
+}
+.p1-zero-copy {
+  font-size: 36px; line-height: 1.12; font-weight: 700; color: #FFFDF8; max-width: 430px;
+}
+.p1-note {
+  margin-top: 30px; font-size: 28px; line-height: 1.35; color: #A9BDB4; max-width: 650px;
+}
+.p1-regs {
+  position: absolute; left: 1050px; top: 150px; width: 760px; height: 780px;
+}
+.p1-reg {
+  position: absolute; left: 0; width: 760px; height: 202px; padding: 24px 30px;
+  background: #103A2D; border: 2px solid #2B5747; border-radius: 26px;
+  box-shadow: 0 20px 44px rgba(0,0,0,.2); transform-origin: center center;
+}
+.p1-reg-a { top: 0; }
+.p1-reg-b { top: 235px; }
+.p1-reg-c { top: 470px; }
+.p1-reg-label {
+  font-size: 28px; font-weight: 800; letter-spacing: .06em; color: #7EA091;
+  text-transform: uppercase; margin-bottom: 8px; line-height: 1.1;
+}
+.p1-reg-word {
+  font-size: 56px; line-height: 1; font-weight: 800; color: #FFFDF8;
+}
+.p1-reg-foot {
+  display: inline-flex; margin-top: 10px; padding: 5px 11px; border-radius: 999px;
+  background: rgba(226,160,112,.16); color: #E2A070; font-size: 28px; font-weight: 800;
+}
+.p1-reg-b .p1-reg-word { color: #72C79E; }
+.p1-spine {
+  position: absolute; left: 899px; top: 0; width: 6px; height: 1080px;
+  background: #72C79E; transform-origin: center center; opacity: 0;
+}
+
+</style>
+<div id="root" data-composition-id="promo-s1" data-width="1920" data-height="1080" >
+
+<div class="p1-stage">
+  <div class="p1-left">
+    <div class="p1-kicker">Facility registers · Nigeria</div>
+    <div class="p1-title">Three registers.<br>Three names.<br><span class="p1-clay">No shared total.</span></div>
+    <div class="p1-rule"></div>
+    <div class="p1-zero-row">
+      <div class="p1-zero">0</div>
+      <div class="p1-zero-copy">comparable totals across the three facilities</div>
+    </div>
+    <div class="p1-note">Same condition. Different words. Government cannot see the real burden.</div>
+  </div>
+  <div class="p1-regs">
+    <div class="p1-reg p1-reg-a">
+      <div class="p1-reg-label">Lagos · Facility register</div>
+      <div class="p1-reg-word">High BP</div>
+      <div class="p1-reg-foot">No shared ICD-11 code</div>
+    </div>
+    <div class="p1-reg p1-reg-b">
+      <div class="p1-reg-label">Kano · Facility register</div>
+      <div class="p1-reg-word">HTN</div>
+      <div class="p1-reg-foot">No shared ICD-11 code</div>
+    </div>
+    <div class="p1-reg p1-reg-c">
+      <div class="p1-reg-label">Enugu · Facility register</div>
+      <div class="p1-reg-word">BP 160/100</div>
+      <div class="p1-reg-foot">No shared ICD-11 code</div>
+    </div>
+  </div>
+  <div class="p1-spine"></div>
+</div>
+
+</div>
+<script>
+const D = 8.376;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.fromTo(".p1-reg-a", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: span(.16), ease: "power4.out" }, at(.015));
+tl.fromTo(".p1-reg-b", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: span(.16), ease: "power4.out" }, at(.08));
+tl.fromTo(".p1-reg-c", { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: span(.16), ease: "power4.out" }, at(.145));
+tl.fromTo(".p1-rule", { scaleX: 0 }, { scaleX: 1, duration: span(.10), ease: "power4.out" }, at(.48));
+tl.fromTo(".p1-zero", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: span(.12), ease: "power4.out" }, at(.20));
+tl.fromTo(".p1-note", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: span(.12), ease: "power3.out" }, at(.28));
+tl.to(".p1-reg-label, .p1-reg-word, .p1-reg-foot", { opacity: 0, duration: span(.03), ease: "power2.out" }, at(.79));
+tl.to(".p1-reg-a", { x: -528, y: 289, scaleX: .014, scaleY: .44, opacity: .28, duration: span(.14), ease: "power3.inOut" }, at(.80));
+tl.to(".p1-reg-b", { x: -528, y: 54, scaleX: .014, scaleY: .44, opacity: .28, duration: span(.14), ease: "power3.inOut" }, at(.80));
+tl.to(".p1-reg-c", { x: -528, y: -181, scaleX: .014, scaleY: .44, opacity: .28, duration: span(.14), ease: "power3.inOut" }, at(.80));
+tl.set(".p1-spine", { opacity: 1 }, at(.82));
+tl.fromTo(".p1-spine", { scaleY: 0 }, { scaleY: 1, duration: span(.16), ease: "power2.inOut" }, at(.82));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["promo-s1"] = tl;
+tl.seek(0);
+</script>
+</template>

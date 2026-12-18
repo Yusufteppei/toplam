@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+.hyperframes/
+__pycache__/
+*.pyc
+dist/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+.DS_Store
+*.log

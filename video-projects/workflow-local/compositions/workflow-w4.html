@@ -1,0 +1,179 @@
+<template>
+<style>
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('assets/fonts/newsreader-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+#root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.w4-stage {
+  position: absolute; inset: 0; background: #082D23; color: #EDF4EF; overflow: hidden;
+}
+.w4-veil {
+  position: absolute; inset: 0; background: #72C79E; z-index: 100; transform-origin: center bottom;
+}
+.w4-kicker {
+  position: absolute; left: 120px; top: 68px; font-size: 24px; font-weight: 800;
+  letter-spacing: .11em; color: #72C79E; text-transform: uppercase;
+}
+.w4-title {
+  position: absolute; left: 120px; top: 104px; font-family: 'Newsreader', serif;
+  font-size: 72px; font-weight: 400; line-height: 1; color: #FFFDF8;
+}
+.w4-minor {
+  position: absolute; left: 120px; top: 245px; width: 500px; height: 600px;
+  padding: 32px; border-radius: 26px; background: #103A2D; border: 2px solid #2B5747;
+}
+.w4-tag {
+  display: inline-flex; padding: 7px 13px; border-radius: 999px; background: rgba(226,160,112,.14);
+  color: #E2A070; font-size: 28px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+}
+.w4-minor h2 { margin-top: 22px; font-family: 'Newsreader', serif; font-size: 62px; font-weight: 600; color: #FFFDF8; }
+.w4-minor p { margin-top: 8px; font-size: 26px; color: #A9BDB4; font-weight: 650; }
+.w4-hidden-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  margin-top: 26px; padding: 20px 18px; border-radius: 14px; background: #0C2E24;
+  border: 1px solid #284B3D; font-size: 26px; font-weight: 700; color: #91A79D;
+}
+.w4-hidden-row strong { color: #E2A070; font-size: 22px; }
+.w4-note { margin-top: 26px; font-size: 25px; line-height: 1.35; color: #B7CAC0; font-weight: 600; }
+.w4-gate {
+  position: absolute; left: 720px; top: 225px; width: 370px; height: 660px;
+  padding: 32px 28px; border-radius: 28px; background: #0D382B; border: 3px solid #72C79E;
+  text-align: center;
+}
+.w4-gate small { display: block; font-size: 23px; font-weight: 800; letter-spacing: .09em; color: #72C79E; text-transform: uppercase; }
+.w4-gate-big {
+  margin-top: 20px; font-family: 'Newsreader', serif; font-size: 92px; line-height: .9;
+  color: #72C79E; font-weight: 600;
+}
+.w4-gate-label { margin-top: 10px; font-size: 25px; font-weight: 750; color: #CBE0D6; }
+.w4-geo-list { margin-top: 30px; display: flex; flex-direction: column; gap: 14px; }
+.w4-geo {
+  position: relative; display: flex; justify-content: center; padding: 10px 12px;
+  border-radius: 10px; background: #0A2C21; font-size: 25px; font-weight: 700; color: #C4D5CD;
+}
+.w4-strike {
+  position: absolute; left: 22%; top: 50%; width: 56%; height: 3px; background: #E2A070;
+  transform-origin: left center;
+}
+.w4-never { margin-top: 26px; font-size: 23px; line-height: 1.35; color: #9FB5AA; font-weight: 650; }
+.w4-signals {
+  position: absolute; left: 1200px; top: 245px; width: 600px; height: 600px;
+}
+.w4-signal {
+  margin-bottom: 22px; padding: 26px 28px; border-radius: 22px; background: #103A2D;
+  border: 2px solid #2B5747; opacity: 0;
+}
+.w4-signal strong { display: block; font-size: 29px; color: #FFFDF8; line-height: 1.2; }
+.w4-signal small { display: block; margin-top: 9px; font-size: 24px; color: #A9BDB4; font-weight: 600; }
+.w4-delta { margin-top: 16px; font-size: 40px; font-weight: 800; }
+.w4-delta.up { color: #E2A070; }
+.w4-delta.down { color: #8FA8C9; }
+.w4-foot {
+  position: absolute; left: 120px; top: 900px; width: 1680px; padding: 23px 28px;
+  border-radius: 18px; background: #103A2D; border: 2px solid #2B5747;
+  text-align: center; font-size: 27px; font-weight: 750; color: #CBE0D6; opacity: 0;
+}
+.w4-flood {
+  position: absolute; right: 0; bottom: 0; width: 300px; height: 120px;
+  background: #0E1714; opacity: 0; transform-origin: right bottom; z-index: 110;
+}
+
+</style>
+<div id="root" data-composition-id="workflow-w4" data-width="1920" data-height="1080" >
+
+<div class="w4-stage">
+  <div class="w4-kicker">Privacy by architecture</div>
+  <div class="w4-title">Consent becomes a boundary.</div>
+
+  <div class="w4-minor">
+    <div class="w4-tag">Under 18</div>
+    <h2>15 yrs</h2>
+    <p>Sexual-health context stays hidden.</p>
+    <div class="w4-hidden-row"><span>Last sexual intercourse</span><strong>Hidden</strong></div>
+    <div class="w4-hidden-row"><span>New sexual partner</span><strong>Hidden</strong></div>
+    <div class="w4-note">Habits, exercise and sleep remain available only with consent.</div>
+  </div>
+
+  <div class="w4-gate">
+    <small>National aggregate</small>
+    <div class="w4-gate-big">k ≥ 10</div>
+    <div class="w4-gate-label">Quarterly · sensitive context</div>
+    <div class="w4-geo-list">
+      <div class="w4-geo"><span>No state</span><i class="w4-strike" data-layout-ignore></i></div>
+      <div class="w4-geo"><span>No LGA</span><i class="w4-strike" data-layout-ignore></i></div>
+      <div class="w4-geo"><span>No facility</span><i class="w4-strike" data-layout-ignore></i></div>
+    </div>
+    <div class="w4-never">Sensitive answers are never geotagged.</div>
+  </div>
+
+  <div class="w4-signals">
+    <div class="w4-signal">
+      <strong>HIV disease × New sexual partner: Yes</strong>
+      <small>Observed co-occurrence · 40 cases</small>
+      <div class="w4-delta up">+24.1 pp vs national</div>
+    </div>
+    <div class="w4-signal">
+      <strong>Depression × 7–8 hours sleep</strong>
+      <small>Observed co-occurrence · 55 cases</small>
+      <div class="w4-delta down">−25.3 pp vs national</div>
+    </div>
+  </div>
+
+  <div class="w4-foot">Observed · not causal · national k≥10</div>
+  <div class="w4-veil" data-layout-allow-overflow></div>
+  <div class="w4-flood" data-layout-allow-overflow></div>
+</div>
+
+</div>
+<script>
+const D = 9.128;
+const at = (fraction) => +(D * fraction).toFixed(3);
+const span = (fraction) => +Math.max(0.12, D * fraction).toFixed(3);
+const tl = gsap.timeline({ paused: true });
+
+tl.to(".w4-veil", { y: -1080, duration: span(.055), ease: "power3.inOut" }, at(0));
+tl.fromTo(".w4-minor", { opacity: 0, x: -35 }, { opacity: 1, x: 0, duration: span(.12), ease: "power4.out" }, at(.10));
+tl.fromTo(".w4-hidden-row", { opacity: .4 }, { opacity: 1, duration: span(.09), stagger: span(.04), ease: "power2.out" }, at(.18));
+tl.fromTo(".w4-gate", { opacity: 0, scale: .92 }, { opacity: 1, scale: 1, duration: span(.14), ease: "power4.out" }, at(.31));
+tl.fromTo(".w4-gate-big", { scale: .72 }, { scale: 1, duration: span(.12), ease: "power4.out" }, at(.39));
+tl.fromTo(".w4-strike", { scaleX: 0 }, { scaleX: 1, duration: span(.08), stagger: span(.045), ease: "power3.out" }, at(.46));
+tl.fromTo(".w4-signal", { opacity: 0, x: 32 }, { opacity: 1, x: 0, duration: span(.10), stagger: span(.08), ease: "power4.out" }, at(.61));
+tl.fromTo(".w4-foot", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: span(.08), ease: "power4.out" }, at(.72));
+tl.set(".w4-flood", { opacity: 1 }, at(.93));
+tl.fromTo(".w4-flood", { scale: .7 }, { scale: 12, duration: span(.10), ease: "power3.in" }, at(.93));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["workflow-w4"] = tl;
+tl.seek(0);
+</script>
+</template>

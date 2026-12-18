@@ -1,0 +1,92 @@
+[
+  {
+    "key": "tobacco_use",
+    "label": "Tobacco use",
+    "shortLabel": "Tobacco",
+    "description": "Smoking or other tobacco use.",
+    "sensitive": false,
+    "minAge": 0,
+    "answers": [
+      { "value": "never", "label": "Never used" },
+      { "value": "former", "label": "Former use" },
+      { "value": "current", "label": "Current use" },
+      { "value": "prefer_not_to_say", "label": "Prefer not to say" }
+    ]
+  },
+  {
+    "key": "alcohol_use",
+    "label": "Alcohol use",
+    "shortLabel": "Alcohol",
+    "description": "Frequency of alcohol consumption.",
+    "sensitive": false,
+    "minAge": 0,
+    "answers": [
+      { "value": "never", "label": "Never" },
+      { "value": "occasional", "label": "Occasionally" },
+      { "value": "weekly", "label": "Weekly" },
+      { "value": "daily", "label": "Daily" },
+      { "value": "prefer_not_to_say", "label": "Prefer not to say" }
+    ]
+  },
+  {
+    "key": "last_exercise",
+    "label": "Last exercise or sport",
+    "shortLabel": "Exercise",
+    "description": "Most recent session of exercise, sport or purposeful physical activity.",
+    "sensitive": false,
+    "minAge": 0,
+    "answers": [
+      { "value": "today", "label": "Today" },
+      { "value": "2_3_days", "label": "In the last 2–3 days" },
+      { "value": "within_week", "label": "Within the last week" },
+      { "value": "2_4_weeks", "label": "2–4 weeks ago" },
+      { "value": "over_month", "label": "More than a month ago" },
+      { "value": "never", "label": "Never" },
+      { "value": "prefer_not_to_say", "label": "Prefer not to say" }
+    ]
+  },
+  {
+    "key": "sleep_hours",
+    "label": "Usual sleep",
+    "shortLabel": "Sleep",
+    "description": "Typical hours of sleep per night.",
+    "sensitive": false,
+    "minAge": 0,
+    "answers": [
+      { "value": "under_5", "label": "Under 5 hours" },
+      { "value": "5_6", "label": "5–6 hours" },
+      { "value": "7_8", "label": "7–8 hours" },
+      { "value": "9_plus", "label": "9+ hours" },
+      { "value": "prefer_not_to_say", "label": "Prefer not to say" }
+    ]
+  },
+  {
+    "key": "last_intercourse",
+    "label": "Last sexual intercourse",
+    "shortLabel": "Last intercourse",
+    "description": "Optional adult sexual-health context. Never tied to geography or facility.",
+    "sensitive": true,
+    "minAge": 18,
+    "answers": [
+      { "value": "within_week", "label": "Within the last 7 days" },
+      { "value": "within_month", "label": "8–30 days ago" },
+      { "value": "one_to_six_months", "label": "1–6 months ago" },
+      { "value": "over_six_months", "label": "More than 6 months ago" },
+      { "value": "never", "label": "Never" },
+      { "value": "prefer_not_to_say", "label": "Prefer not to say" }
+    ]
+  },
+  {
+    "key": "recent_new_partner",
+    "label": "New sexual partner",
+    "shortLabel": "New partner",
+    "description": "Optional adult sexual-health context for the last 3 months.",
+    "sensitive": true,
+    "minAge": 18,
+    "answers": [
+      { "value": "yes", "label": "Yes" },
+      { "value": "no", "label": "No" },
+      { "value": "prefer_not_to_say", "label": "Prefer not to say" }
+    ]
+  }
+]
