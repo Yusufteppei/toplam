@@ -1,0 +1,12 @@
+.git/
+.hyperframes/
+.venv/
+data/
+deliverables/
+dist/
+docs/
+node_modules/
+scripts/
+video-projects/
+*.md
+.env*
