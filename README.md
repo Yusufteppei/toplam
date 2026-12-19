@@ -49,6 +49,19 @@ npm start
 
 The Node server serves the built frontend and API from `http://127.0.0.1:8787`.
 
+### Vercel demo deployment
+
+The repository includes a Vercel configuration and a shared Node.js Function at
+`api/index.mjs` for the existing API. Vercel serves the Vite build as static
+assets and routes `/api/*` to the function.
+
+On Vercel, the two SQLite databases are created under `/tmp/toplam-data` and
+seeded with the synthetic demonstration dataset on cold start. Vercel Functions
+have ephemeral filesystems, so writes made in the browser are suitable for a
+live demo or preview but are not durable across function instances. For
+production persistence, replace the local SQLite adapter with a hosted database
+such as Turso/libSQL or Postgres using the same `server/db.mjs` interface.
+
 ## Data architecture
 
 ### Facility plane — `data/facility.db`

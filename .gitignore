@@ -1,6 +1,7 @@
 node_modules/
 .venv/
 .hyperframes/
+.vercel/
 __pycache__/
 *.pyc
 dist/

@@ -73,7 +73,41 @@ function sendError(res, status, message, details = undefined) {
   });
 }
 
+function parseJsonText(text) {
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    const error = new Error('Request body must contain valid JSON.');
+    error.status = 400;
+    throw error;
+  }
+}
+
 async function readJson(req, maxBytes = 15 * 1024 * 1024) {
+  // Vercel's Node.js runtime may pre-parse the request body before invoking
+  // the function. Local node:http requests keep the raw stream.
+  if (req.body !== undefined) {
+    if (req.body === null || req.body === '') return {};
+    if (Buffer.isBuffer(req.body)) {
+      if (req.body.length > maxBytes) {
+        const error = new Error('Request payload is too large.');
+        error.status = 413;
+        throw error;
+      }
+      return parseJsonText(req.body.toString('utf8'));
+    }
+    if (typeof req.body === 'string') {
+      if (Buffer.byteLength(req.body) > maxBytes) {
+        const error = new Error('Request payload is too large.');
+        error.status = 413;
+        throw error;
+      }
+      return parseJsonText(req.body);
+    }
+    if (typeof req.body === 'object') return req.body;
+  }
+
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
@@ -85,15 +119,7 @@ async function readJson(req, maxBytes = 15 * 1024 * 1024) {
     }
     chunks.push(chunk);
   }
-  if (!chunks.length) return {};
-  const text = Buffer.concat(chunks).toString('utf8');
-  try {
-    return JSON.parse(text);
-  } catch {
-    const error = new Error('Request body must contain valid JSON.');
-    error.status = 400;
-    throw error;
-  }
+  return parseJsonText(Buffer.concat(chunks).toString('utf8'));
 }
 
 function filtersFromQuery(searchParams) {
@@ -477,11 +503,15 @@ function serveStatic(req, res, url) {
   createReadStream(filePath).pipe(res);
 }
 
-const server = createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   try {
     const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
     if (url.pathname.startsWith('/api/')) {
       await handleApi(req, res, url);
+      return;
+    }
+    if (process.env.VERCEL) {
+      sendError(res, 404, 'API endpoint not found.');
       return;
     }
     serveStatic(req, res, url);
@@ -497,18 +527,25 @@ const server = createServer(async (req, res) => {
       res.end();
     }
   }
-});
-
-server.listen(port, host, () => {
-  console.log(`Toplam API running at http://127.0.0.1:${port}`);
-});
-
-function shutdown() {
-  server.close(() => {
-    ctx.close();
-    process.exit(0);
-  });
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+const isDirectEntry =
+  Boolean(process.argv[1]) &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectEntry) {
+  const server = createServer(handleRequest);
+  server.listen(port, host, () => {
+    console.log(`Toplam API running at http://127.0.0.1:${port}`);
+  });
+
+  function shutdown() {
+    server.close(() => {
+      ctx.close();
+      process.exit(0);
+    });
+  }
+
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}

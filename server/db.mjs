@@ -28,7 +28,9 @@ import {
 } from './privacy.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-export const defaultDataDir = join(root, 'data');
+export const defaultDataDir = process.env.VERCEL
+  ? join('/tmp', 'toplam-data')
+  : join(root, 'data');
 
 const FACILITY_SCHEMA = `
   PRAGMA foreign_keys = ON;

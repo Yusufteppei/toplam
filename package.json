@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "description": "Toplam — privacy-preserving, ICD-11 normalized health surveillance for Nigerian health institutions and government agencies.",
   "scripts": {
     "dev": "concurrently -k -n api,web -c green,cyan \"node --watch server/index.mjs\" \"vite --host 0.0.0.0\"",
