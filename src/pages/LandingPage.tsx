@@ -16,6 +16,7 @@ import {
   LockKeyhole,
   MapPinned,
   Network,
+  PlayCircle,
   ScanLine,
   ShieldCheck,
   Siren,
@@ -143,6 +144,7 @@ export function LandingPage({
         <div className="container landing-nav-inner">
           <Brand onClick={() => onNavigate('/')} />
           <nav className="landing-links" aria-label="Primary navigation">
+            <a href="#films">Films</a>
             <a href="#why-icd11">Why ICD-11</a>
             <a href="#workflow">Workflow</a>
             <a href="#privacy">Privacy</a>
@@ -320,6 +322,108 @@ export function LandingPage({
                 <strong>2</strong>
                 <span>Isolated data planes</span>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section film-section" id="films">
+          <div className="container">
+            <div className="section-heading film-heading">
+              <span className="eyebrow">Toplam in motion</span>
+              <h2>See the problem. See the workflow.</h2>
+              <p>
+                Two short films show why Nigeria needs one shared clinical
+                language—and how a single encounter becomes a privacy-safe
+                national signal.
+              </p>
+            </div>
+
+            <div className="film-grid">
+              <article className="film-card">
+                <div className="film-frame">
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster="/media/toplam-promo-yarngpt-poster.jpg"
+                    aria-labelledby="promo-film-title"
+                  >
+                    <source
+                      src="/media/toplam-promo-yarngpt-emma.mp4"
+                      type="video/mp4"
+                    />
+                    <track
+                      kind="captions"
+                      src="/media/toplam-promo-yarngpt-emma.vtt"
+                      srcLang="en"
+                      label="English captions"
+                    />
+                    Your browser does not support HTML video.
+                  </video>
+                </div>
+                <div className="film-body">
+                  <div className="film-meta">
+                    <span className="film-kicker">Promotional film · 37 sec</span>
+                    <span className="film-voice">
+                      <PlayCircle size={13} />
+                      YarnGPT · Emma
+                    </span>
+                  </div>
+                  <h3 id="promo-film-title">Every case counted. No one exposed.</h3>
+                  <p>
+                    See why ten names for one disease hide the national
+                    burden—and how Toplam turns everyday clinical wording into
+                    an ICD-11 picture government can plan from.
+                  </p>
+                </div>
+              </article>
+
+              <article className="film-card">
+                <div className="film-frame">
+                  <video
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster="/media/toplam-workflow-yarngpt-poster.jpg"
+                    aria-labelledby="workflow-film-title"
+                  >
+                    <source
+                      src="/media/toplam-workflow-yarngpt-jude.mp4"
+                      type="video/mp4"
+                    />
+                    <track
+                      kind="captions"
+                      src="/media/toplam-workflow-yarngpt-jude.vtt"
+                      srcLang="en"
+                      label="English captions"
+                    />
+                    Your browser does not support HTML video.
+                  </video>
+                </div>
+                <div className="film-body">
+                  <div className="film-meta">
+                    <span className="film-kicker">Workflow guide · 70 sec</span>
+                    <span className="film-voice">
+                      <PlayCircle size={13} />
+                      YarnGPT · Jude
+                    </span>
+                  </div>
+                  <h3 id="workflow-film-title">One patient. One record.</h3>
+                  <p>
+                    Follow one encounter through searchable locations, ICD-11
+                    mapping, consent-based context, offline saving, OCR and the
+                    de-identified national dashboard.
+                  </p>
+                </div>
+              </article>
+            </div>
+
+            <div className="film-footnote">
+              <ShieldCheck size={15} />
+              <span>
+                Both films use the real Toplam product flow and synthetic
+                demonstration data.
+              </span>
             </div>
           </div>
         </section>
