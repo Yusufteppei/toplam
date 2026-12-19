@@ -1,14 +1,23 @@
 import {
   ArrowRight,
+  History,
+  Pill,
   Search,
   ShieldCheck,
   UserPlus,
   Users,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { getFacilityPatients } from '../../lib/api';
+import {
+  getFacilityPatients,
+  getFacilityPrescriptionHistory,
+} from '../../lib/api';
 import { formatDate, formatNumber, initials, titleCase } from '../../lib/format';
-import type { Facility, PatientResponse } from '../../types';
+import type {
+  Facility,
+  FacilityPrescriptionHistory,
+  PatientResponse,
+} from '../../types';
 
 interface PatientRecordsPanelProps {
   facility: Facility;
@@ -21,6 +30,8 @@ export function PatientRecordsPanel({
 }: PatientRecordsPanelProps) {
   const [search, setSearch] = useState('');
   const [patientData, setPatientData] = useState<PatientResponse | null>(null);
+  const [historyData, setHistoryData] =
+    useState<FacilityPrescriptionHistory | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -29,9 +40,14 @@ export function PatientRecordsPanel({
     const timer = window.setTimeout(() => {
       setLoading(true);
       setError('');
-      getFacilityPatients(facility.id, search)
-        .then((result) => {
-          if (!cancelled) setPatientData(result);
+      Promise.all([
+        getFacilityPatients(facility.id, search),
+        getFacilityPrescriptionHistory(facility.id, search),
+      ])
+        .then(([patients, history]) => {
+          if (cancelled) return;
+          setPatientData(patients);
+          setHistoryData(history);
         })
         .catch(() => {
           if (!cancelled) {
@@ -75,7 +91,7 @@ export function PatientRecordsPanel({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by patient name or hospital number…"
+            placeholder="Search patients, hospital numbers or medicines…"
             aria-label="Search patient records"
           />
         </div>
@@ -122,6 +138,7 @@ export function PatientRecordsPanel({
                   <th>Age / sex</th>
                   <th>Residence</th>
                   <th>Latest ICD-11 diagnosis</th>
+                  <th>Latest prescription</th>
                   <th>Last visit</th>
                 </tr>
               </thead>
@@ -156,6 +173,19 @@ export function PatientRecordsPanel({
                       )}
                     </td>
                     <td>
+                      {patient.latestPrescription ? (
+                        <>
+                          <strong>{patient.latestPrescription}</strong>
+                          <small className="table-subline">
+                            {patient.prescriptionCount} recorded medicine
+                            {patient.prescriptionCount === 1 ? '' : 's'}
+                          </small>
+                        </>
+                      ) : (
+                        <span className="muted">None recorded</span>
+                      )}
+                    </td>
+                    <td>
                       {formatDate(patient.lastVisit)}
                       {patient.ward && (
                         <small className="table-subline">{patient.ward}</small>
@@ -181,6 +211,121 @@ export function PatientRecordsPanel({
                 <ArrowRight size={14} />
               </button>
             )}
+          </div>
+        )}
+      </div>
+
+      <div className="records-table-card prescription-history-card">
+        <div className="prescription-history-head">
+          <div>
+            <span className="eyebrow">Prescription history</span>
+            <h3>Medicines issued at this facility</h3>
+            <p>
+              Every structured medicine stays in the facility plane, linked to
+              the consultation and ICD-11 diagnosis.
+            </p>
+          </div>
+          {historyData && (
+            <div className="rx-doc-coverage">
+              <span className="rx-doc-icon"><Pill size={17} /></span>
+              <div>
+                <strong>{historyData.summary.documentationRate}%</strong>
+                <small>prescription decisions documented</small>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {historyData && (
+          <div className="rx-summary-strip">
+            <span>
+              <strong>{formatNumber(historyData.summary.totalPrescriptionItems)}</strong>
+              medicine items
+            </span>
+            <span>
+              <strong>{formatNumber(historyData.summary.encountersWithPrescriptions)}</strong>
+              consultations with prescriptions
+            </span>
+            <span>
+              <strong>{formatNumber(historyData.summary.encountersWithoutMedication)}</strong>
+              documented no-medicine decisions
+            </span>
+            <span>
+              <strong>{formatNumber(historyData.summary.encountersNotRecorded)}</strong>
+              not yet documented
+            </span>
+          </div>
+        )}
+
+        {error ? (
+          <div className="empty-panel empty-panel--compact">
+            <span className="empty-panel-icon"><History size={21} /></span>
+            <h2>Prescription history unavailable offline</h2>
+            <p>{error}</p>
+          </div>
+        ) : loading && !historyData ? (
+          <div className="table-skeleton">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div className="table-skeleton-row" key={index}>
+                <span />
+                <span />
+                <span />
+                <span />
+              </div>
+            ))}
+          </div>
+        ) : historyData?.history.length ? (
+          <div className={`table-scroll ${loading ? 'is-refreshing' : ''}`}>
+            <table className="data-table prescription-history-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Patient</th>
+                  <th>Diagnosis</th>
+                  <th>Medicine</th>
+                  <th>Dose / frequency</th>
+                  <th>Outcome</th>
+                </tr>
+              </thead>
+              <tbody>
+                {historyData.history.map((item) => (
+                  <tr key={item.id}>
+                    <td>{formatDate(item.encounterDate)}</td>
+                    <td>
+                      <strong>{item.patientName}</strong>
+                      <small className="table-subline">{item.hospitalNumber}</small>
+                    </td>
+                    <td>
+                      <code className="icd-chip">{item.diagnosisCode}</code>
+                      <small className="table-subline">{item.diagnosisTitle}</small>
+                    </td>
+                    <td>
+                      <strong>{item.medicationName}</strong>
+                      <small className="table-subline">{item.medicationClass}</small>
+                    </td>
+                    <td>
+                      {[item.dose, item.frequency].filter(Boolean).join(' · ') || '—'}
+                      {item.durationDays !== null && (
+                        <small className="table-subline">
+                          {item.durationDays} day{item.durationDays === 1 ? '' : 's'}
+                        </small>
+                      )}
+                    </td>
+                    <td>{titleCase(item.outcome)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="empty-panel empty-panel--compact">
+            <span className="empty-panel-icon"><Pill size={21} /></span>
+            <h2>{search ? 'No matching prescriptions' : 'No prescription history yet'}</h2>
+            <p>
+              {search
+                ? `No medicine, patient, hospital number or diagnosis matches “${search}”.`
+                : 'Record a consultation to start building the facility prescription history.'}
+            </p>
           </div>
         )}
       </div>

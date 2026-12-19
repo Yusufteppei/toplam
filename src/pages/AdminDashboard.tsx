@@ -15,6 +15,7 @@ import {
   Layers3,
   LockKeyhole,
   MapPinned,
+  Pill,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
@@ -44,6 +45,7 @@ import {
   ApiError,
   getAdminContextCorrelations,
   getAdminOverview,
+  getAdminPrescriptionIntelligence,
   type AdminQuery,
 } from '../lib/api';
 import {
@@ -56,6 +58,7 @@ import { getLgaChoices } from '../lib/locations';
 import type {
   AdminContextCorrelations,
   AdminOverview,
+  AdminPrescriptionIntelligence,
   MetaResponse,
   Sex,
 } from '../types';
@@ -150,6 +153,14 @@ export function AdminDashboard({
   const [contextLoading, setContextLoading] = useState(true);
   const [contextError, setContextError] = useState('');
   const [contextQuestion, setContextQuestion] = useState('last_exercise');
+  const [prescriptionData, setPrescriptionData] =
+    useState<AdminPrescriptionIntelligence | null>(null);
+  const [prescriptionLoading, setPrescriptionLoading] = useState(true);
+  const [prescriptionError, setPrescriptionError] = useState('');
+  const [prescriptionSelection, setPrescriptionSelection] = useState<{
+    diseaseCode: string;
+    medicationCode: string;
+  } | null>(null);
 
   const query = useMemo<AdminQuery>(
     () => ({
@@ -218,6 +229,39 @@ export function AdminDashboard({
       cancelled = true;
     };
   }, [months, diseaseCode, reloadToken]);
+
+  useEffect(() => {
+    setPrescriptionSelection(null);
+  }, [months, diseaseCode]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setPrescriptionLoading(true);
+    setPrescriptionError('');
+    getAdminPrescriptionIntelligence({
+      months,
+      diseaseCode: diseaseCode || prescriptionSelection?.diseaseCode,
+      medicationCode: prescriptionSelection?.medicationCode,
+    })
+      .then((result) => {
+        if (cancelled) return;
+        setPrescriptionData(result);
+      })
+      .catch((requestError: unknown) => {
+        if (cancelled) return;
+        setPrescriptionError(
+          requestError instanceof ApiError
+            ? requestError.message
+            : 'Prescription signals could not be loaded.',
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setPrescriptionLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [months, diseaseCode, prescriptionSelection, reloadToken]);
 
   const stateOptions = useMemo(
     () =>
@@ -322,6 +366,10 @@ export function AdminDashboard({
           <a href="#disease-burden" className="sidebar-link">
             <Layers3 size={17} />
             Disease burden
+          </a>
+          <a href="#prescriptions" className="sidebar-link">
+            <Pill size={17} />
+            Prescriptions
           </a>
           <a href="#geography" className="sidebar-link">
             <MapPinned size={17} />
@@ -1264,6 +1312,358 @@ export function AdminDashboard({
                         <span>{contextData.privacyNote}</span>
                         <span className="context-grain-tag">
                           {contextData.meta.quarters.join(' · ')}
+                        </span>
+                      </div>
+                    </>
+                  ) : null}
+                </section>
+
+                <section
+                  className="prescription-intelligence-section"
+                  id="prescriptions"
+                >
+                  <div className="context-section-head">
+                    <div>
+                      <span className="eyebrow">Prescription intelligence</span>
+                      <h2>Medicine, diagnosis and observed disposition</h2>
+                      <p>
+                        Examine which structured medicines are recorded for each
+                        ICD-11 diagnosis across age and sex, and how encounters
+                        end. This is a national, de-identified view built for
+                        hypothesis generation—not clinical prescribing advice.
+                        The disease filter applies; geography controls do not.
+                      </p>
+                    </div>
+                    <span className="sensitive-privacy-badge">
+                      <ShieldCheck size={15} />
+                      National · k≥{prescriptionData?.meta.threshold ?? 5} ·
+                      observational
+                    </span>
+                  </div>
+
+                  {prescriptionLoading && !prescriptionData ? (
+                    <div className="context-loading-grid">
+                      <div className="chart-card skeleton-card">
+                        <div className="skeleton-line skeleton-line--short" />
+                        <div className="skeleton-block" />
+                      </div>
+                      <div className="chart-card skeleton-card">
+                        <div className="skeleton-line skeleton-line--short" />
+                        <div className="skeleton-block" />
+                      </div>
+                    </div>
+                  ) : prescriptionError ? (
+                    <div className="inline-error">
+                      <div>
+                        <strong>Prescription intelligence is unavailable</strong>
+                        <p>{prescriptionError}</p>
+                      </div>
+                    </div>
+                  ) : prescriptionData ? (
+                    <>
+                      <div className="rx-admin-summary">
+                        <div>
+                          <span>Safe medicine–diagnosis links</span>
+                          <strong>
+                            {formatNumber(
+                              prescriptionData.summary.safeCombinations,
+                            )}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>Medicines observed</span>
+                          <strong>
+                            {formatNumber(
+                              prescriptionData.summary.medicationsObserved,
+                            )}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>Diagnoses covered</span>
+                          <strong>
+                            {formatNumber(
+                              prescriptionData.summary.diagnosesCovered,
+                            )}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>Demography cells withheld</span>
+                          <strong>
+                            {formatNumber(
+                              prescriptionData.summary.suppressedDemographyCells,
+                            )}
+                          </strong>
+                        </div>
+                      </div>
+
+                      <div className="rx-intelligence-grid">
+                        <article className="context-signals-card rx-combinations-card">
+                          <div className="card-heading">
+                            <div>
+                              <span className="card-kicker">
+                                Prescription × disease
+                              </span>
+                              <h2>Observed routine-close patterns</h2>
+                            </div>
+                            <span className="card-note">Unadjusted · not causal</span>
+                          </div>
+                          {prescriptionData.combinations.length ? (
+                            <div className="rx-combination-list">
+                              {prescriptionData.combinations
+                                .slice(0, 9)
+                                .map((combination) => {
+                                  const active =
+                                    prescriptionData.selected?.diseaseCode ===
+                                      combination.diseaseCode &&
+                                    prescriptionData.selected?.medicationCode ===
+                                      combination.medicationCode;
+                                  const difference = combination.differencePoints;
+                                  return (
+                                    <button
+                                      type="button"
+                                      className={`rx-combination-row ${
+                                        active ? 'is-active' : ''
+                                      }`}
+                                      key={`${combination.diseaseCode}-${combination.medicationCode}`}
+                                      onClick={() =>
+                                        setPrescriptionSelection({
+                                          diseaseCode: combination.diseaseCode,
+                                          medicationCode: combination.medicationCode,
+                                        })
+                                      }
+                                    >
+                                      <div className="rx-combo-top">
+                                        <div>
+                                          <strong>{combination.medicationName}</strong>
+                                          <span>{combination.medicationClass}</span>
+                                        </div>
+                                        {difference !== null && (
+                                          <span
+                                            className={`rx-diff ${
+                                              difference >= 0
+                                                ? 'is-higher'
+                                                : 'is-lower'
+                                            }`}
+                                          >
+                                            {difference > 0 ? '+' : ''}
+                                            {difference} pp
+                                          </span>
+                                        )}
+                                      </div>
+                                      <span className="rx-combo-disease">
+                                        <code>{combination.diseaseCode}</code>
+                                        {combination.diseaseTitle}
+                                      </span>
+                                      <div className="rx-combo-bar-row">
+                                        <div className="rx-combo-bar">
+                                          <span
+                                            style={{
+                                              width: `${Math.max(
+                                                3,
+                                                combination.routineShare * 100,
+                                              )}%`,
+                                            }}
+                                          />
+                                        </div>
+                                        <strong>
+                                          {formatPercent(
+                                            combination.routineShare,
+                                          )}
+                                        </strong>
+                                      </div>
+                                      <div className="rx-combo-foot">
+                                        <span>
+                                          {formatNumber(combination.totalCases)}{' '}
+                                          prescription–diagnosis links
+                                        </span>
+                                        <span>
+                                          {formatNumber(
+                                            combination.escalatedCases,
+                                          )}{' '}
+                                          escalated
+                                        </span>
+                                      </div>
+                                    </button>
+                                  );
+                                })}
+                            </div>
+                          ) : (
+                            <div className="chart-empty">
+                              No medicine–diagnosis combination meets k=
+                              {prescriptionData.meta.threshold} in this period.
+                            </div>
+                          )}
+                          <div className="context-disclaimer">
+                            <LockKeyhole size={14} />
+                            <span>
+                              “Routine” means the encounter was recorded as
+                              treated at the facility. “Escalated” combines
+                              admitted, referred and died. Neither is a cure or
+                              severity-adjusted outcome measure.
+                            </span>
+                          </div>
+                        </article>
+
+                        <article className="context-distribution-card rx-demography-card">
+                          {prescriptionData.selected ? (
+                            <>
+                              <div className="card-heading">
+                                <div>
+                                  <span className="card-kicker">
+                                    Selected prescription signal
+                                  </span>
+                                  <h2>
+                                    {prescriptionData.selected.medicationName}
+                                  </h2>
+                                </div>
+                                <span className="card-note">
+                                  k≥{prescriptionData.meta.threshold}
+                                </span>
+                              </div>
+                              <div className="rx-selected-pattern">
+                                <div>
+                                  <span>{prescriptionData.selected.medicationClass}</span>
+                                  <strong>
+                                    <code>
+                                      {prescriptionData.selected.diseaseCode}
+                                    </code>
+                                    {prescriptionData.selected.diseaseTitle}
+                                  </strong>
+                                </div>
+                                <span className="rx-pattern-count">
+                                  {formatNumber(
+                                    prescriptionData.selected.totalCases,
+                                  )}{' '}
+                                  links
+                                </span>
+                              </div>
+
+                              <div className="rx-outcome-split">
+                                <div>
+                                  <span>Routine treated</span>
+                                  <strong>
+                                    {formatNumber(
+                                      prescriptionData.selected.routineCases,
+                                    )}
+                                  </strong>
+                                  <small>
+                                    {formatPercent(
+                                      prescriptionData.selected.routineShare,
+                                    )}{' '}
+                                    of safe links
+                                  </small>
+                                </div>
+                                <div>
+                                  <span>Escalated</span>
+                                  <strong>
+                                    {formatNumber(
+                                      prescriptionData.selected.escalatedCases,
+                                    )}
+                                  </strong>
+                                  <small>admitted · referred · died</small>
+                                </div>
+                              </div>
+
+                              <div className="rx-demography-head">
+                                <span>Age & sex pattern</span>
+                                <small>Difference vs same age/sex baseline</small>
+                              </div>
+                              {prescriptionData.selected.demography.length ? (
+                                <div className="rx-demography-list">
+                                  {prescriptionData.selected.demography.map(
+                                    (row) => (
+                                      <div
+                                        className="rx-demography-row"
+                                        key={`${row.ageBand}-${row.sex}`}
+                                      >
+                                        <div className="rx-demography-label">
+                                          <strong>{row.ageBand}</strong>
+                                          <span>
+                                            {SEX_LABELS[row.sex] ?? row.sex}
+                                          </span>
+                                        </div>
+                                        <div className="rx-demography-bar-wrap">
+                                          <div className="rx-combo-bar">
+                                            <span
+                                              style={{
+                                                width: `${Math.max(
+                                                  3,
+                                                  row.routineShare * 100,
+                                                )}%`,
+                                              }}
+                                            />
+                                          </div>
+                                          {row.differencePoints !== null && (
+                                            <span
+                                              className={`rx-diff ${
+                                                row.differencePoints >= 0
+                                                  ? 'is-higher'
+                                                  : 'is-lower'
+                                              }`}
+                                            >
+                                              {row.differencePoints > 0
+                                                ? '+'
+                                                : ''}
+                                              {row.differencePoints} pp
+                                            </span>
+                                          )}
+                                        </div>
+                                        <div className="rx-demography-counts">
+                                          <strong>
+                                            {formatPercent(row.routineShare)}
+                                          </strong>
+                                          <span>
+                                            {formatNumber(row.totalCases)} links
+                                          </span>
+                                        </div>
+                                      </div>
+                                    ),
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="chart-empty">
+                                  No age/sex cell for this medicine–diagnosis
+                                  pair meets k=
+                                  {prescriptionData.meta.threshold}.
+                                </div>
+                              )}
+
+                              {prescriptionData.selected
+                                .suppressedDemographyCells > 0 && (
+                                <div className="suppressed-answer-note">
+                                  <LockKeyhole size={13} />
+                                  {
+                                    prescriptionData.selected
+                                      .suppressedDemographyCells
+                                  }{' '}
+                                  age/sex cell
+                                  {prescriptionData.selected
+                                    .suppressedDemographyCells === 1
+                                    ? ''
+                                    : 's'}{' '}
+                                  withheld below k=
+                                  {prescriptionData.meta.threshold}
+                                </div>
+                              )}
+                              <div className="context-disclaimer">
+                                <ShieldCheck size={14} />
+                                <span>{prescriptionData.analyticNote}</span>
+                              </div>
+                            </>
+                          ) : (
+                            <div className="chart-empty">
+                              Choose a safe prescription–disease pattern to see
+                              its age and sex breakdown.
+                            </div>
+                          )}
+                        </article>
+                      </div>
+
+                      <div className="context-privacy-foot">
+                        <ShieldCheck size={16} />
+                        <span>{prescriptionData.privacyNote}</span>
+                        <span className="context-grain-tag">
+                          {prescriptionData.meta.quarters.join(' · ')}
                         </span>
                       </div>
                     </>

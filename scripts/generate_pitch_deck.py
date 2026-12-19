@@ -354,7 +354,7 @@ def slide_1():
     )
     add_text(
         slide,
-        "Facility workflow · ICD-11 normalisation · De-identified government intelligence · Offline-first",
+        "Facility workflow · ICD-11 normalisation · Prescription history · De-identified intelligence · Offline-first",
         0.65,
         4.85,
         5.25,
@@ -614,6 +614,7 @@ def slide_5():
     facility_bullets = [
         "Record patient encounters in any familiar clinical wording",
         "Normalise every diagnosis to ICD-11, while keeping the original term",
+        "Record structured medicines or an explicit no-medicine decision",
         "Capture consented context: habits, exercise, sleep and adult sexual health",
         "Import Excel/CSV schemas or printed-sheet images with local OCR",
         "Keep working offline; sync safely when the connection returns",
@@ -656,6 +657,7 @@ def slide_5():
     government_bullets = [
         "Disease popularity, geography, age and sex—built from ICD-11 counts",
         "Observed context associations across recent habits and lifestyle",
+        "Prescription–diagnosis–demography signals, unadjusted and non-causal",
         "Minimum cell suppression: k=5 standard; k=10 sensitive context",
         "No names, hospital numbers, dates of birth or exact encounter dates",
         "Model-ready CSV and JSON releases with provenance metadata",
@@ -698,7 +700,7 @@ def slide_6():
     steps = [
         ("01", "Record", "Patient details, searchable state/LGA, diagnosis in local wording."),
         ("02", "Normalise", "Map to one ICD-11 code; retain the original clinical term for audit."),
-        ("03", "Context", "Consent-based habits, last exercise/sport, sleep and adult health context."),
+        ("03", "Prescribe", "Structured medicines or no-med decision, plus consented habits and activity."),
         ("04", "Sync", "Save offline first; stable IDs prevent duplicate counts on retry."),
     ]
     for index, (number, title, body) in enumerate(steps):
@@ -830,7 +832,7 @@ def slide_8():
     add_text(slide, "De-identified intelligence", 7.57, 2.92, 4.8, 0.35, size=16, color=INK, font=SERIF)
     add_text(
         slide,
-        "• Counts by disease, place, age and sex\n• Standard cells suppressed below k=5\n• Sensitive context national-only, quarterly, k=10\n• No patient table in this database",
+        "• Counts by disease, place, age and sex\n• National prescription–diagnosis–demography outcomes\n• Standard cells suppressed below k=5\n• Sensitive context national-only, quarterly, k=10\n• No patient table in this database",
         7.58,
         3.45,
         4.85,
@@ -1123,7 +1125,7 @@ def slide_14():
         6.0,
         2.25,
         "Verified in this implementation",
-        "• ICD-11 priority catalogue and synonym/fuzzy mapping\n• Separate facility and aggregate SQLite databases\n• k=5 standard suppression; k=10 sensitive suppression\n• 37 states/FCT and 774 LGAs\n• Excel template, Excel upload, local OCR, immutable offline sync IDs\n• Context consent and minor protections",
+        "• ICD-11 priority catalogue and synonym/fuzzy mapping\n• Separate facility and aggregate SQLite databases\n• Curated 49-medicine catalogue and prescription history\n• National prescription–disease–demography aggregates\n• k=5 standard suppression; k=10 sensitive suppression\n• 37 states/FCT and 774 LGAs\n• Excel template, OCR, offline sync IDs, context consent and minor protections",
         GREEN_3,
         title_size=13,
         body_size=9.8,

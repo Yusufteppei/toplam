@@ -303,6 +303,7 @@ export function FacilityOverviewPanel({
                     <th>Patient</th>
                     <th>Age / sex</th>
                     <th>Diagnosis</th>
+                    <th>Prescription</th>
                     <th>Seen</th>
                     <th>Source</th>
                   </tr>
@@ -338,6 +339,19 @@ export function FacilityOverviewPanel({
                               )}
                           </span>
                         </div>
+                      </td>
+                      <td>
+                        {encounter.prescriptionCount > 0 ? (
+                          <>
+                            <strong>{encounter.prescriptionSummary}</strong>
+                            <small className="table-subline">
+                              {encounter.prescriptionCount} medicine
+                              {encounter.prescriptionCount === 1 ? '' : 's'}
+                            </small>
+                          </>
+                        ) : (
+                          <span className="muted">No medicine recorded</span>
+                        )}
                       </td>
                       <td>{formatDate(encounter.encounterDate)}</td>
                       <td>

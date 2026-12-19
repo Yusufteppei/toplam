@@ -8,6 +8,20 @@ export interface Icd11Entry {
   synonyms: string[];
 }
 
+export interface MedicationEntry {
+  code: string;
+  name: string;
+  class: string;
+  form: string;
+  strengths: string[];
+  route: string;
+  defaultDose: string;
+  defaultFrequency: string;
+  defaultDurationDays: number;
+  aliases: string[];
+  commonFor: string[];
+}
+
 export interface ContextQuestion {
   key: string;
   label: string;
@@ -45,6 +59,7 @@ export interface MetaResponse {
   facilities: Facility[];
   states: StateSummary[];
   icd11: Icd11Entry[];
+  medications: MedicationEntry[];
   privacyThreshold: number;
   excelSchemaVersion: string;
   supportedImports: {
@@ -179,6 +194,69 @@ export interface AdminContextCorrelations {
   privacyNote: string;
 }
 
+export interface PrescriptionCombination {
+  diseaseCode: string;
+  diseaseTitle: string;
+  medicationCode: string;
+  medicationName: string;
+  medicationClass: string;
+  routineCases: number;
+  escalatedCases: number;
+  totalCases: number;
+  routineShare: number;
+  baselineShare: number | null;
+  differencePoints: number | null;
+}
+
+export interface PrescriptionDemographyRow {
+  ageBand: string;
+  sex: Sex;
+  routineCases: number;
+  escalatedCases: number;
+  totalCases: number;
+  routineShare: number;
+  baselineShare: number | null;
+  differencePoints: number | null;
+}
+
+export interface AdminPrescriptionIntelligence {
+  meta: {
+    threshold: number;
+    months: number;
+    periodStart: string;
+    periodEnd: string;
+    quarters: string[];
+    grain: string;
+    geography: string;
+    filters: {
+      diseaseCode: string | null;
+      medicationCode: string | null;
+    };
+  };
+  summary: {
+    safeCombinations: number;
+    medicationsObserved: number;
+    diagnosesCovered: number;
+    suppressedDemographyCells: number;
+  };
+  combinations: PrescriptionCombination[];
+  selected: {
+    diseaseCode: string;
+    diseaseTitle: string;
+    medicationCode: string;
+    medicationName: string;
+    medicationClass: string;
+    routineCases: number;
+    escalatedCases: number;
+    totalCases: number;
+    routineShare: number;
+    demography: PrescriptionDemographyRow[];
+    suppressedDemographyCells: number;
+  } | null;
+  privacyNote: string;
+  analyticNote: string;
+}
+
 export interface FacilityOverview {
   facility: Facility;
   stats: {
@@ -186,6 +264,8 @@ export interface FacilityOverview {
     totalEncounters: number;
     thisMonthEncounters: number;
     mappingRate: number;
+    encountersWithPrescriptions: number;
+    prescriptionDocumentationRate: number;
   };
   topDiseases: Array<{
     code: string;
@@ -211,6 +291,8 @@ export interface FacilityOverview {
     originalText: string;
     mappingMethod: string;
     mappingConfidence: number;
+    prescriptionSummary: string | null;
+    prescriptionCount: number;
   }>;
   sourceMix: Array<{
     source: string;
@@ -250,11 +332,48 @@ export interface PatientRow {
   lastVisit: string | null;
   latestIcd11Code: string | null;
   latestIcd11Title: string | null;
+  latestPrescription: string | null;
+  prescriptionCount: number;
 }
 
 export interface PatientResponse {
   facility: Facility;
   patients: PatientRow[];
+  total: number;
+}
+
+export interface FacilityPrescriptionHistoryRow {
+  id: string;
+  encounterId: string;
+  patientName: string;
+  hospitalNumber: string;
+  ageYears: number;
+  sex: Sex;
+  encounterDate: string;
+  outcome: string;
+  diagnosisCode: string;
+  diagnosisTitle: string;
+  medicationCode: string;
+  medicationName: string;
+  medicationClass: string;
+  dose: string | null;
+  frequency: string | null;
+  route: string | null;
+  durationDays: number | null;
+  quantity: string | null;
+}
+
+export interface FacilityPrescriptionHistory {
+  facility: Facility;
+  summary: {
+    totalPrescriptionItems: number;
+    encountersWithPrescriptions: number;
+    encountersWithoutMedication: number;
+    encountersNotRecorded: number;
+    totalEncounters: number;
+    documentationRate: number;
+  };
+  history: FacilityPrescriptionHistoryRow[];
   total: number;
 }
 
@@ -281,6 +400,17 @@ export interface EncounterPayload {
     originalText: string;
     icd11Code: string;
   }>;
+  prescriptions?: Array<{
+    medicationCode: string;
+    diagnosisCode?: string;
+    dose?: string;
+    frequency?: string;
+    route?: string;
+    durationDays?: number | null;
+    quantity?: string;
+  }>;
+  noMedication?: boolean;
+  noMedicationReason?: string;
   contextConsent?: boolean;
   context?: Record<string, string>;
 }
@@ -307,6 +437,17 @@ export interface ImportRow {
   mappingMethod: string;
   mappingConfidence: number;
   outcome: string;
+  medicationText: string;
+  medications: Array<{
+    medicationCode: string;
+    medicationName: string;
+    dose: string;
+    frequency: string;
+    route: string;
+    durationDays: number | null;
+  }>;
+  noMedication: boolean;
+  noMedicationReason: string;
   contextConsent: boolean;
   context: Record<string, string>;
   issues: string[];

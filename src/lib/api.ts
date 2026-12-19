@@ -1,6 +1,8 @@
 import type {
   AdminContextCorrelations,
   AdminOverview,
+  AdminPrescriptionIntelligence,
+  FacilityPrescriptionHistory,
   FacilityOverview,
   MetaResponse,
   PatientResponse,
@@ -99,6 +101,22 @@ export function getAdminContextCorrelations(
   );
 }
 
+export function getAdminPrescriptionIntelligence(
+  query: {
+    months?: number;
+    diseaseCode?: string;
+    medicationCode?: string;
+  } = {},
+): Promise<AdminPrescriptionIntelligence> {
+  return request<AdminPrescriptionIntelligence>(
+    `/api/admin/prescription-intelligence${queryString({
+      months: query.months,
+      diseaseCode: query.diseaseCode,
+      medicationCode: query.medicationCode,
+    })}`,
+  );
+}
+
 export function adminExportUrl(
   query: AdminQuery = {},
   format: 'csv' | 'json' = 'csv',
@@ -123,6 +141,18 @@ export function getFacilityPatients(
     `/api/facilities/${encodeURIComponent(facilityId)}/patients${queryString({
       search,
       limit: 60,
+    })}`,
+  );
+}
+
+export function getFacilityPrescriptionHistory(
+  facilityId: string,
+  search = '',
+): Promise<FacilityPrescriptionHistory> {
+  return request<FacilityPrescriptionHistory>(
+    `/api/facilities/${encodeURIComponent(facilityId)}/prescription-history${queryString({
+      search,
+      limit: 120,
     })}`,
   );
 }

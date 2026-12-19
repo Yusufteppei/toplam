@@ -9,8 +9,10 @@ import {
   getAdminExportRows,
   getAdminContextCorrelations,
   getAdminOverview,
+  getAdminPrescriptionIntelligence,
   getFacilityOverview,
   getFacilityPatients,
+  getFacilityPrescriptionHistory,
   getFacilityRegistry,
   getPrivacyThreshold,
   openDatabases,
@@ -19,6 +21,7 @@ import {
 } from './db.mjs';
 import { listIcd11, resolveDiagnosis, searchIcd11 } from './icd11.mjs';
 import { listStates } from './locations.mjs';
+import { listMedications } from './medications.mjs';
 import { clampInt } from './privacy.mjs';
 import { seedDatabase } from './seed.mjs';
 
@@ -222,6 +225,7 @@ async function handleApi(req, res, url) {
       facilities: getFacilityRegistry(ctx),
       states: listStates(),
       icd11: listIcd11(),
+      medications: listMedications(),
       privacyThreshold: getPrivacyThreshold(ctx),
       excelSchemaVersion: '1.0',
       supportedImports: {
@@ -282,6 +286,19 @@ async function handleApi(req, res, url) {
     return;
   }
 
+  if (req.method === 'GET' && path === '/api/admin/prescription-intelligence') {
+    sendJson(
+      res,
+      200,
+      getAdminPrescriptionIntelligence(ctx, {
+        months: url.searchParams.get('months'),
+        diseaseCode: url.searchParams.get('diseaseCode'),
+        medicationCode: url.searchParams.get('medicationCode'),
+      }),
+    );
+    return;
+  }
+
   if (req.method === 'GET' && path === '/api/facilities') {
     sendJson(res, 200, { facilities: getFacilityRegistry(ctx) });
     return;
@@ -309,6 +326,23 @@ async function handleApi(req, res, url) {
     const result = getFacilityPatients(ctx, facilityId, {
       search: url.searchParams.get('search') ?? '',
       limit: url.searchParams.get('limit') ?? 40,
+    });
+    if (!result) {
+      sendError(res, 404, 'Health facility was not found.');
+      return;
+    }
+    sendJson(res, 200, result);
+    return;
+  }
+
+  const facilityPrescriptionHistoryMatch = path.match(
+    /^\/api\/facilities\/([^/]+)\/prescription-history$/,
+  );
+  if (req.method === 'GET' && facilityPrescriptionHistoryMatch) {
+    const facilityId = decodeURIComponent(facilityPrescriptionHistoryMatch[1]);
+    const result = getFacilityPrescriptionHistory(ctx, facilityId, {
+      search: url.searchParams.get('search') ?? '',
+      limit: url.searchParams.get('limit') ?? 80,
     });
     if (!result) {
       sendError(res, 404, 'Health facility was not found.');
@@ -469,6 +503,11 @@ function serveStatic(req, res, url) {
   if (!filePath.startsWith(`${resolve(distDir)}${sep}`) && filePath !== resolve(distDir)) {
     sendError(res, 403, 'Forbidden.');
     return;
+  }
+
+  if (existsSync(filePath) && statSync(filePath).isDirectory()) {
+    const directoryIndex = join(filePath, 'index.html');
+    if (existsSync(directoryIndex)) filePath = directoryIndex;
   }
 
   if (!existsSync(filePath) || statSync(filePath).isDirectory()) {

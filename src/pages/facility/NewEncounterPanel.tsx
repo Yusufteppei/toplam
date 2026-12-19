@@ -6,6 +6,7 @@ import {
   LockKeyhole,
   Loader2,
   MapPin,
+  Pill,
   Plus,
   Save,
   ShieldCheck,
@@ -23,12 +24,14 @@ import {
   flushQueue,
 } from '../../lib/offline';
 import { getLgaChoices } from '../../lib/locations';
+import { suggestMedicationsForDiagnosis } from '../../lib/medications';
 import { todayIso } from '../../lib/format';
 import { CONTEXT_QUESTIONS } from '../../lib/context';
 import type {
   EncounterPayload,
   Facility,
   Icd11Entry,
+  MedicationEntry,
   MetaResponse,
   Sex,
 } from '../../types';
@@ -48,13 +51,56 @@ interface DiagnosisDraft {
   originalText: string;
 }
 
+interface MedicationDraft {
+  key: string;
+  medicationCode: string;
+  diagnosisCode: string;
+  dose: string;
+  frequency: string;
+  route: string;
+  durationDays: string;
+}
+
 interface FormErrors {
   fullName?: string;
   hospitalNumber?: string;
   age?: string;
   encounterDate?: string;
   diagnoses?: string;
+  medications?: string;
 }
+
+const MEDICATION_FREQUENCIES = [
+  'Once daily',
+  'Twice daily',
+  'Three times daily',
+  'Four times daily',
+  'Every 6 hours',
+  'Every 8 hours',
+  'Every 12 hours',
+  'At night',
+  'As needed',
+  'Single dose',
+];
+
+const MEDICATION_ROUTES = [
+  'Oral',
+  'Intravenous',
+  'Intramuscular',
+  'Subcutaneous',
+  'Inhaled',
+  'Topical',
+  'Rectal',
+];
+
+const NO_MEDICATION_REASONS = [
+  { value: 'none_indicated', label: 'No medicine indicated' },
+  { value: 'diagnostic_only', label: 'Diagnostic investigation only' },
+  { value: 'referral_only', label: 'Referral only' },
+  { value: 'out_of_stock', label: 'Medicine out of stock' },
+  { value: 'declined', label: 'Patient declined' },
+  { value: 'other', label: 'Other reason' },
+];
 
 function makeDraft(): DiagnosisDraft {
   return {
@@ -62,6 +108,21 @@ function makeDraft(): DiagnosisDraft {
     code: '',
     title: '',
     originalText: '',
+  };
+}
+
+function makeMedicationDraft(
+  entry?: MedicationEntry | null,
+  diagnosisCode = '',
+): MedicationDraft {
+  return {
+    key: Math.random().toString(36).slice(2, 9),
+    medicationCode: entry?.code ?? '',
+    diagnosisCode,
+    dose: entry?.defaultDose ?? '',
+    frequency: entry?.defaultFrequency ?? '',
+    route: entry?.route ?? 'Oral',
+    durationDays: entry ? String(entry.defaultDurationDays) : '',
   };
 }
 
@@ -108,6 +169,11 @@ export function NewEncounterPanel({
   const [encounterDate, setEncounterDate] = useState(todayIso());
   const [outcome, setOutcome] = useState('treated');
   const [diagnoses, setDiagnoses] = useState<DiagnosisDraft[]>([makeDraft()]);
+  const [medications, setMedications] = useState<MedicationDraft[]>([
+    makeMedicationDraft(),
+  ]);
+  const [noMedication, setNoMedication] = useState(false);
+  const [noMedicationReason, setNoMedicationReason] = useState('');
   const [contextConsent, setContextConsent] = useState(false);
   const [contextAnswers, setContextAnswers] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<FormErrors>({});
@@ -132,6 +198,48 @@ export function NewEncounterPanel({
     () => getLgaChoices(stateCode),
     [stateCode],
   );
+
+  const mappedDiagnosisChoices = useMemo(
+    () =>
+      diagnoses
+        .filter((diagnosis) => diagnosis.code)
+        .map((diagnosis) => ({
+          value: diagnosis.code,
+          label: diagnosis.title || diagnosis.code,
+          badge: diagnosis.code,
+        })),
+    [diagnoses],
+  );
+  const primaryDiagnosisCode = mappedDiagnosisChoices[0]?.value ?? '';
+  const medicationOptions = useMemo(
+    () =>
+      (meta?.medications ?? []).map((entry) => ({
+        value: entry.code,
+        label: entry.name,
+        badge: entry.form,
+        description: `${entry.class} · ${entry.strengths.join(', ')}`,
+        keywords: [
+          entry.code,
+          entry.class,
+          entry.form,
+          entry.route,
+          ...entry.aliases,
+          ...entry.strengths,
+        ],
+      })),
+    [meta],
+  );
+  const suggestedMedications = useMemo(() => {
+    if (!primaryDiagnosisCode) return [];
+    return suggestMedicationsForDiagnosis(primaryDiagnosisCode)
+      .filter(
+        (entry) =>
+          !medications.some(
+            (medication) => medication.medicationCode === entry.code,
+          ),
+      )
+      .slice(0, 4);
+  }, [primaryDiagnosisCode, medications]);
 
   useEffect(() => {
     const age = Number(ageYears);
@@ -162,6 +270,9 @@ export function NewEncounterPanel({
     setEncounterDate(todayIso());
     setOutcome('treated');
     setDiagnoses([makeDraft()]);
+    setMedications([makeMedicationDraft()]);
+    setNoMedication(false);
+    setNoMedicationReason('');
     setContextConsent(false);
     setContextAnswers({});
     setErrors({});
@@ -205,6 +316,50 @@ export function NewEncounterPanel({
     }
   };
 
+  const updateMedication = (
+    index: number,
+    patch: Partial<MedicationDraft>,
+  ) => {
+    setMedications((current) =>
+      current.map((medication, currentIndex) =>
+        currentIndex === index ? { ...medication, ...patch } : medication,
+      ),
+    );
+    setErrors((current) => ({ ...current, medications: undefined }));
+  };
+
+  const selectMedication = (index: number, code: string) => {
+    const entry = meta?.medications.find((item) => item.code === code) ?? null;
+    updateMedication(
+      index,
+      entry
+        ? {
+            medicationCode: entry.code,
+            dose: entry.defaultDose,
+            frequency: entry.defaultFrequency,
+            route: entry.route,
+            durationDays: String(entry.defaultDurationDays),
+            diagnosisCode:
+              medications[index]?.diagnosisCode || primaryDiagnosisCode,
+          }
+        : { medicationCode: '' },
+    );
+  };
+
+  const addSuggestedMedication = (entry: MedicationEntry) => {
+    setNoMedication(false);
+    setNoMedicationReason('');
+    setMedications((current) => {
+      const next = makeMedicationDraft(entry, primaryDiagnosisCode);
+      const emptyIndex = current.findIndex((item) => !item.medicationCode);
+      if (emptyIndex >= 0) {
+        return current.map((item, index) => (index === emptyIndex ? next : item));
+      }
+      return current.length < 6 ? [...current, next] : current;
+    });
+    setErrors((current) => ({ ...current, medications: undefined }));
+  };
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setNotice(null);
@@ -226,6 +381,16 @@ export function NewEncounterPanel({
     const mappedDiagnoses = diagnoses.filter((diagnosis) => diagnosis.code);
     if (!mappedDiagnoses.length) {
       nextErrors.diagnoses = 'Select at least one ICD-11 diagnosis.';
+    }
+    const completedMedications = noMedication
+      ? []
+      : medications.filter((medication) => medication.medicationCode);
+    if (!noMedication && completedMedications.length === 0) {
+      nextErrors.medications =
+        'Add at least one medicine or mark that no medicine was issued.';
+    }
+    if (noMedication && !noMedicationReason) {
+      nextErrors.medications = 'Choose a reason for not issuing a medicine.';
     }
     if (!stateCode || !lgaCode) {
       nextErrors.hospitalNumber =
@@ -263,6 +428,27 @@ export function NewEncounterPanel({
           originalText: diagnosis.originalText || diagnosis.title,
           icd11Code: diagnosis.code,
         })),
+        prescriptions: completedMedications.map((medication) => {
+          const parsedDuration = Number(medication.durationDays);
+          return {
+            medicationCode: medication.medicationCode,
+            diagnosisCode:
+              medication.diagnosisCode || primaryDiagnosisCode || undefined,
+            dose: medication.dose.trim() || undefined,
+            frequency: medication.frequency.trim() || undefined,
+            route: medication.route.trim() || undefined,
+            durationDays:
+              medication.durationDays !== '' &&
+              Number.isFinite(parsedDuration) &&
+              parsedDuration >= 0
+                ? parsedDuration
+                : null,
+          };
+        }),
+        noMedication,
+        noMedicationReason: noMedication
+          ? noMedicationReason || undefined
+          : undefined,
       };
       if (contextConsent) {
         const contextPayload: Record<string, string> = {};
@@ -348,7 +534,9 @@ export function NewEncounterPanel({
           <strong>Minimum necessary data</strong>
           <span>
             Patient identifiers stay in this facility database. Government
-            aggregates receive only month, age band, sex, LGA and ICD-11 counts.
+            receives only suppressed aggregate cells—never names, hospital
+            numbers, dates of birth, free text or identifiable prescription
+            histories.
           </span>
         </div>
       </div>
@@ -638,6 +826,274 @@ export function NewEncounterPanel({
             <span>
               The original clinical wording is kept with the record for audit,
               while every aggregate is keyed by the selected ICD-11 code.
+            </span>
+          </div>
+        </section>
+
+        <section className="form-card prescription-form-card">
+          <div className="form-card-heading">
+            <span className="form-section-icon form-section-icon--mint">
+              <Pill size={18} />
+            </span>
+            <div>
+              <h3>Prescription made during this consultation</h3>
+              <p>
+                Record every medicine issued, with dose and duration. The
+                facility keeps the prescription history; government receives only
+                national, suppressed prescription–disease patterns.
+              </p>
+            </div>
+          </div>
+
+          <label
+            className={`consent-toggle no-medication-toggle ${
+              noMedication ? 'is-checked' : ''
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={noMedication}
+              onChange={(event) => {
+                setNoMedication(event.target.checked);
+                setErrors((current) => ({
+                  ...current,
+                  medications: undefined,
+                }));
+                if (event.target.checked) {
+                  setMedications([makeMedicationDraft()]);
+                } else {
+                  setNoMedicationReason('');
+                }
+              }}
+            />
+            <span className="consent-checkmark">
+              {noMedication ? <CheckCircle2 size={17} /> : null}
+            </span>
+            <span>
+              <strong>No medicine was issued for this consultation</strong>
+              <small>
+                Use this when the encounter intentionally ends without a
+                prescription, so it is not mistaken for missing documentation.
+              </small>
+            </span>
+          </label>
+
+          {noMedication ? (
+            <div className="no-medication-reason">
+              <SearchableSelect
+                label="Reason no medicine was issued"
+                value={noMedicationReason}
+                onChange={(value) => {
+                  setNoMedicationReason(value);
+                  setErrors((current) => ({
+                    ...current,
+                    medications: undefined,
+                  }));
+                }}
+                options={NO_MEDICATION_REASONS}
+                placeholder="Choose a reason"
+                searchPlaceholder="Search reasons…"
+              />
+            </div>
+          ) : (
+            <>
+              {primaryDiagnosisCode && (
+                <div className="rx-suggestions">
+                  <div className="rx-suggestions-head">
+                    <Sparkles size={15} />
+                    <span>
+                      Catalogue shortcuts for{' '}
+                      {diagnoses.find(
+                        (diagnosis) => diagnosis.code === primaryDiagnosisCode,
+                      )?.title ?? primaryDiagnosisCode}
+                    </span>
+                  </div>
+                  {suggestedMedications.length ? (
+                    <div className="rx-suggestion-chips">
+                      {suggestedMedications.map((entry) => (
+                        <button
+                          type="button"
+                          className="rx-suggestion-chip"
+                          key={entry.code}
+                          onClick={() => addSuggestedMedication(entry)}
+                        >
+                          <Plus size={13} />
+                          {entry.name}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <small className="rx-suggestion-empty">
+                      All configured medicines for this diagnosis are already in
+                      the prescription list.
+                    </small>
+                  )}
+                  <small className="rx-suggestion-note">
+                    Catalogue shortcuts only—not clinical guidance. Confirm
+                    against local protocol and patient factors.
+                  </small>
+                </div>
+              )}
+
+              <div className="medication-drafts">
+                {medications.map((medication, index) => (
+                  <div className="medication-draft-card" key={medication.key}>
+                    <div className="medication-draft-head">
+                      <div>
+                        <span className="medication-number">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <strong>
+                          {index === 0
+                            ? 'Primary medicine'
+                            : `Additional medicine ${index + 1}`}
+                        </strong>
+                      </div>
+                      {medications.length > 1 && (
+                        <button
+                          type="button"
+                          className="icon-danger-button medication-remove"
+                          onClick={() =>
+                            setMedications((current) =>
+                              current.filter(
+                                (item) => item.key !== medication.key,
+                              ),
+                            )
+                          }
+                          aria-label="Remove medicine"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
+                    </div>
+                    <div className="form-grid form-grid--two">
+                      <SearchableSelect
+                        label="Medicine"
+                        value={medication.medicationCode}
+                        onChange={(value) =>
+                          selectMedication(index, value)
+                        }
+                        options={medicationOptions}
+                        placeholder="Search medicine, brand or class…"
+                        searchPlaceholder="Search medicines, brands or classes…"
+                        clearable
+                      />
+                      <SearchableSelect
+                        label="For diagnosis"
+                        value={
+                          medication.diagnosisCode || primaryDiagnosisCode
+                        }
+                        onChange={(value) =>
+                          updateMedication(index, { diagnosisCode: value })
+                        }
+                        options={mappedDiagnosisChoices}
+                        placeholder={
+                          mappedDiagnosisChoices.length
+                            ? 'Choose diagnosis'
+                            : 'Select a diagnosis first'
+                        }
+                        searchPlaceholder="Search selected diagnoses…"
+                        disabled={mappedDiagnosisChoices.length === 0}
+                      />
+                      <div className="field">
+                        <label className="field-label">Dose</label>
+                        <input
+                          className="text-input"
+                          value={medication.dose}
+                          onChange={(event) =>
+                            updateMedication(index, {
+                              dose: event.target.value,
+                            })
+                          }
+                          placeholder="e.g. 500 mg"
+                          autoComplete="off"
+                        />
+                      </div>
+                      <SearchableSelect
+                        label="Frequency"
+                        value={medication.frequency}
+                        onChange={(value) =>
+                          updateMedication(index, { frequency: value })
+                        }
+                        options={MEDICATION_FREQUENCIES.map((value) => ({
+                          value,
+                          label: value,
+                        }))}
+                        placeholder="Choose frequency"
+                        searchPlaceholder="Search frequency…"
+                        clearable
+                      />
+                      <SearchableSelect
+                        label="Route"
+                        value={medication.route}
+                        onChange={(value) =>
+                          updateMedication(index, { route: value })
+                        }
+                        options={MEDICATION_ROUTES.map((value) => ({
+                          value,
+                          label: value,
+                        }))}
+                        placeholder="Choose route"
+                        searchPlaceholder="Search route…"
+                      />
+                      <div className="field">
+                        <label className="field-label">Duration (days)</label>
+                        <input
+                          className="text-input"
+                          type="number"
+                          min={0}
+                          max={365}
+                          value={medication.durationDays}
+                          onChange={(event) =>
+                            updateMedication(index, {
+                              durationDays: event.target.value,
+                            })
+                          }
+                          placeholder="e.g. 5"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {errors.medications && (
+                <span className="field-error diagnosis-error">
+                  {errors.medications}
+                </span>
+              )}
+
+              {medications.length < 6 && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm add-diagnosis-btn"
+                  onClick={() =>
+                    setMedications((current) => [
+                      ...current,
+                      makeMedicationDraft(null, primaryDiagnosisCode),
+                    ])
+                  }
+                >
+                  <Plus size={15} />
+                  Add another medicine
+                </button>
+              )}
+            </>
+          )}
+
+          {noMedication && errors.medications && (
+            <span className="field-error diagnosis-error">
+              {errors.medications}
+            </span>
+          )}
+
+          <div className="mapping-principle-note">
+            <ShieldCheck size={16} />
+            <span>
+              Prescription history stays in the facility record. National
+              prescription aggregates use medicine, ICD-11 diagnosis, age band,
+              sex and encounter disposition with k≥5 suppression. They are
+              observed signals—not clinical proof that one medicine is better.
             </span>
           </div>
         </section>

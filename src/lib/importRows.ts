@@ -11,6 +11,7 @@ import {
 } from './context';
 import { getIcd11ByCode, resolveDiagnosisLocal } from './icd11';
 import { findLga, findState } from './locations';
+import { resolveMedicationLocal } from './medications';
 
 export interface RawImportRow {
   rowNumber: number;
@@ -28,6 +29,12 @@ export interface RawImportRow {
   diseaseText?: unknown;
   icd11Code?: unknown;
   outcome?: unknown;
+  medicationText?: unknown;
+  medicationDose?: unknown;
+  medicationFrequency?: unknown;
+  medicationDurationDays?: unknown;
+  noMedication?: unknown;
+  noMedicationReason?: unknown;
   consent_for_context?: unknown;
   tobacco_use?: unknown;
   alcohol_use?: unknown;
@@ -171,6 +178,14 @@ function extractDiseaseCode(value: string): string | null {
 }
 
 const VALID_OUTCOMES = ['treated', 'admitted', 'referred', 'died'];
+const VALID_NO_MEDICATION_REASONS = [
+  'none_indicated',
+  'diagnostic_only',
+  'referral_only',
+  'out_of_stock',
+  'declined',
+  'other',
+];
 
 export function createImportRow(
   raw: RawImportRow,
@@ -287,6 +302,52 @@ export function createImportRow(
     outcome = 'treated';
   }
 
+  const noMedicationRaw = cleanText(raw.noMedication).toLowerCase();
+  const noMedication = ['yes', 'true', '1', 'y'].includes(noMedicationRaw);
+  const noMedicationReasonRaw = cleanText(raw.noMedicationReason).toLowerCase();
+  const noMedicationReason = VALID_NO_MEDICATION_REASONS.includes(noMedicationReasonRaw)
+    ? noMedicationReasonRaw
+    : '';
+  const medicationText = cleanOcrCell(raw.medicationText);
+  const medicationDose = cleanText(raw.medicationDose);
+  const medicationFrequency = cleanText(raw.medicationFrequency);
+  const parsedDuration = parseAge(raw.medicationDurationDays);
+  const medicationDuration =
+    parsedDuration !== null && parsedDuration >= 0 && parsedDuration <= 365
+      ? parsedDuration
+      : null;
+  const medications: ImportRow['medications'] = [];
+  if (!noMedication && medicationText) {
+    const names = medicationText
+      .split(/[;|]/)
+      .map((item) => cleanOcrCell(item))
+      .filter(Boolean);
+    for (const name of names) {
+      const medication = resolveMedicationLocal(name);
+      if (!medication) {
+        issues.push(
+          `Medication "${name}" could not be mapped to the Toplam medication catalogue.`,
+        );
+        continue;
+      }
+      if (medications.some((item) => item.medicationCode === medication.code)) {
+        continue;
+      }
+      medications.push({
+        medicationCode: medication.code,
+        medicationName: medication.name,
+        dose: medicationDose || medication.defaultDose,
+        frequency: medicationFrequency || medication.defaultFrequency,
+        route: medication.route,
+        durationDays: medicationDuration ?? medication.defaultDurationDays,
+      });
+    }
+  } else if (!noMedication) {
+    warnings.push(
+      'No medication or no_medication flag was recorded for this encounter.',
+    );
+  }
+
   const contextConsent = normalizeConsent(raw.consent_for_context);
   const context: Record<string, string> = {};
   const rawContextValues = CONTEXT_QUESTIONS.map((question) => ({
@@ -340,6 +401,10 @@ export function createImportRow(
     mappingMethod,
     mappingConfidence,
     outcome,
+    medicationText,
+    medications,
+    noMedication,
+    noMedicationReason,
     contextConsent,
     context,
     issues,
@@ -399,6 +464,16 @@ export function toEncounterPayload(
         icd11Code: row.icd11Code,
       },
     ],
+    prescriptions: row.medications.map((medication) => ({
+      medicationCode: medication.medicationCode,
+      diagnosisCode: row.icd11Code || undefined,
+      dose: medication.dose,
+      frequency: medication.frequency,
+      route: medication.route,
+      durationDays: medication.durationDays,
+    })),
+    noMedication: row.noMedication,
+    noMedicationReason: row.noMedicationReason || undefined,
     contextConsent: row.contextConsent,
     context: row.context,
   };
@@ -432,6 +507,10 @@ export function createBlankImportRow(rowNumber: number): ImportRow {
     mappingMethod: 'unmapped',
     mappingConfidence: 0,
     outcome: 'treated',
+    medicationText: '',
+    medications: [],
+    noMedication: false,
+    noMedicationReason: '',
     contextConsent: false,
     context: {},
     issues: ['Row is incomplete.'],

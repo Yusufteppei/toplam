@@ -17,6 +17,7 @@ import {
   MapPinned,
   Network,
   PlayCircle,
+  Presentation,
   ScanLine,
   ShieldCheck,
   Siren,
@@ -68,7 +69,7 @@ const platformFeatures = [
   {
     icon: FileSpreadsheet,
     title: 'A real Excel schema',
-    body: 'Download a structured workbook with patient, location, disease and encounter fields, plus location and ICD-11 reference sheets.',
+    body: 'Download a structured workbook with patient, location, disease, encounter and prescription fields, plus location, ICD-11 and medicine reference sheets.',
   },
   {
     icon: ScanLine,
@@ -119,7 +120,7 @@ const governmentBenefits = [
   {
     icon: BarChart3,
     title: 'Budgets and services tied to real burden',
-    body: 'See disease popularity, geography, age and sex together. Move vaccines, medicines, screening teams and beds where the data shows need.',
+    body: 'See disease popularity, geography, age, sex and observed prescription patterns together. Move vaccines, medicines, screening teams and beds where the data shows need.',
   },
   {
     icon: Landmark,
@@ -418,12 +419,19 @@ export function LandingPage({
               </article>
             </div>
 
-            <div className="film-footnote">
-              <ShieldCheck size={15} />
-              <span>
-                Both films use the real Toplam product flow and synthetic
-                demonstration data.
-              </span>
+            <div className="film-footer-row">
+              <div className="film-footnote">
+                <ShieldCheck size={15} />
+                <span>
+                  Both films use the real Toplam product flow and synthetic
+                  demonstration data.
+                </span>
+              </div>
+              <a className="btn btn-secondary btn-md film-deck-link" href="/pitch-deck">
+                <Presentation size={16} />
+                Open pitch deck
+                <ArrowUpRight size={14} />
+              </a>
             </div>
           </div>
         </section>
@@ -805,7 +813,7 @@ export function LandingPage({
               </p>
               <ul className="check-list">
                 <li><Check size={16} /> One vocabulary: ICD-11 codes across every facility</li>
-                <li><Check size={16} /> Stable features: month, age band, sex, LGA, disease</li>
+                <li><Check size={16} /> Stable features: month, age band, sex, LGA, disease and medicine</li>
                 <li><Check size={16} /> Explicit privacy threshold recorded with every release</li>
                 <li><Check size={16} /> CSV and JSON exports suitable for statistical analysis</li>
               </ul>
@@ -871,6 +879,7 @@ export function LandingPage({
             <button type="button" onClick={() => onNavigate('/admin')}>Government</button>
             <button type="button" onClick={() => onNavigate('/facility')}>Facilities</button>
             <a href="#privacy">Privacy model</a>
+            <a href="/pitch-deck">Pitch deck</a>
           </div>
         </div>
       </footer>

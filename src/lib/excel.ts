@@ -1,6 +1,7 @@
 import type { Facility, Icd11Entry, ImportRow, MetaResponse } from '../types';
 import { createImportRow, type RawImportRow } from './importRows';
 import { NIGERIA_STATES } from './locations';
+import { MEDICATIONS } from './medications';
 
 type XlsxModule = typeof import('xlsx');
 let xlsxPromise: Promise<XlsxModule> | null = null;
@@ -125,6 +126,51 @@ export const EXCEL_FIELDS: ExcelField[] = [
     example: 'treated',
   },
   {
+    key: 'medicationText',
+    header: 'medication_text',
+    required: false,
+    description:
+      'One or more prescribed medicines from the Toplam catalogue, separated by semicolons. Leave blank when no medicine was issued.',
+    example: 'Amlodipine',
+  },
+  {
+    key: 'medicationDose',
+    header: 'medication_dose',
+    required: false,
+    description: 'Dose or strength as written on the prescription.',
+    example: '5 mg',
+  },
+  {
+    key: 'medicationFrequency',
+    header: 'medication_frequency',
+    required: false,
+    description: 'How often the medicine is taken.',
+    example: 'Once daily',
+  },
+  {
+    key: 'medicationDurationDays',
+    header: 'medication_duration_days',
+    required: false,
+    description: 'Planned duration in days.',
+    example: '30',
+  },
+  {
+    key: 'noMedication',
+    header: 'no_medication',
+    required: false,
+    description:
+      'Set to yes when the consultation intentionally resulted in no medicine. This distinguishes a documented no-prescription decision from a missing field.',
+    example: 'no',
+  },
+  {
+    key: 'noMedicationReason',
+    header: 'no_medication_reason',
+    required: false,
+    description:
+      'Optional reason when no_medication is yes: none_indicated, diagnostic_only, referral_only, out_of_stock, declined or other.',
+    example: '',
+  },
+  {
     key: 'consent_for_context',
     header: 'consent_for_context',
     required: false,
@@ -215,6 +261,48 @@ export const HEADER_ALIASES: Record<string, string[]> = {
   ],
   icd11Code: ['icd11 code', 'icd 11 code', 'icd11', 'icd code', 'icd11_code'],
   outcome: ['outcome', 'disposition', 'status'],
+  medicationText: [
+    'medication text',
+    'medication',
+    'medicine',
+    'medicines',
+    'drug',
+    'drugs',
+    'prescription',
+    'prescribed medication',
+    'treatment',
+    'medication_text',
+  ],
+  medicationDose: [
+    'medication dose',
+    'dose',
+    'dosage',
+    'medication strength',
+    'medication_dose',
+  ],
+  medicationFrequency: [
+    'medication frequency',
+    'frequency',
+    'how often',
+    'medication_frequency',
+  ],
+  medicationDurationDays: [
+    'medication duration days',
+    'duration days',
+    'duration',
+    'medication_duration_days',
+  ],
+  noMedication: [
+    'no medication',
+    'no medicines',
+    'no drug prescribed',
+    'no_medication',
+  ],
+  noMedicationReason: [
+    'no medication reason',
+    'reason no medication',
+    'no_medication_reason',
+  ],
   consent_for_context: [
     'consent for context',
     'context consent',
@@ -428,6 +516,12 @@ export async function downloadExcelTemplate(
       diseaseText: 'High BP',
       icd11Code: '',
       outcome: 'treated',
+      medicationText: 'Amlodipine',
+      medicationDose: '5 mg',
+      medicationFrequency: 'Once daily',
+      medicationDurationDays: 30,
+      noMedication: 'no',
+      noMedicationReason: '',
       consent_for_context: 'yes',
       tobacco_use: 'never',
       alcohol_use: 'occasional',
@@ -451,6 +545,12 @@ export async function downloadExcelTemplate(
       diseaseText: 'Malaria fever',
       icd11Code: '1F40',
       outcome: 'treated',
+      medicationText: 'Artemether-lumefantrine; Paracetamol',
+      medicationDose: '4 tablets',
+      medicationFrequency: 'Twice daily',
+      medicationDurationDays: 3,
+      noMedication: 'no',
+      noMedicationReason: '',
       consent_for_context: 'no',
       tobacco_use: '',
       alcohol_use: '',
@@ -474,6 +574,12 @@ export async function downloadExcelTemplate(
       diseaseText: 'Type 2 diabetes',
       icd11Code: '',
       outcome: 'admitted',
+      medicationText: 'Metformin; Soluble insulin',
+      medicationDose: '500 mg',
+      medicationFrequency: 'Twice daily',
+      medicationDurationDays: 30,
+      noMedication: 'no',
+      noMedicationReason: '',
       consent_for_context: 'yes',
       tobacco_use: 'former',
       alcohol_use: 'never',
@@ -498,6 +604,8 @@ export async function downloadExcelTemplate(
     { wch: 16 }, { wch: 21 }, { wch: 25 }, { wch: 11 }, { wch: 15 },
     { wch: 11 }, { wch: 16 }, { wch: 22 }, { wch: 13 }, { wch: 15 },
     { wch: 16 }, { wch: 26 }, { wch: 13 }, { wch: 13 },
+    { wch: 24 }, { wch: 14 }, { wch: 18 }, { wch: 16 }, { wch: 14 },
+    { wch: 24 },
     { wch: 22 }, { wch: 16 }, { wch: 16 }, { wch: 19 }, { wch: 14 },
     { wch: 22 }, { wch: 22 },
   ];
@@ -536,6 +644,46 @@ export async function downloadExcelTemplate(
     { wch: 13 }, { wch: 26 }, { wch: 48 }, { wch: 32 }, { wch: 64 },
   ];
 
+  const medicationSheet = XLSX.utils.aoa_to_sheet([
+    [
+      'medication_code',
+      'medication_name',
+      'medication_class',
+      'form',
+      'strengths',
+      'route',
+      'default_dose',
+      'default_frequency',
+      'default_duration_days',
+      'brand_and_local_aliases',
+      'common_icd11_codes',
+    ],
+    ...MEDICATIONS.map((entry) => [
+      entry.code,
+      entry.name,
+      entry.class,
+      entry.form,
+      entry.strengths.join('; '),
+      entry.route,
+      entry.defaultDose,
+      entry.defaultFrequency,
+      entry.defaultDurationDays,
+      entry.aliases.join('; '),
+      entry.commonFor.join('; '),
+    ]),
+  ]);
+  medicationSheet['!cols'] = [
+    { wch: 15 }, { wch: 34 }, { wch: 34 }, { wch: 14 }, { wch: 22 },
+    { wch: 14 }, { wch: 20 }, { wch: 22 }, { wch: 18 }, { wch: 44 },
+    { wch: 24 },
+  ];
+  medicationSheet['!autofilter'] = {
+    ref: XLSX.utils.encode_range({
+      s: { r: 0, c: 0 },
+      e: { r: MEDICATIONS.length, c: 10 },
+    }),
+  };
+
   const instructionSheet = XLSX.utils.aoa_to_sheet([
     ['Toplam batch import schema', 'Version 1.0'],
     ['Purpose', 'Upload clean patient encounters to your facility database and aggregate store.'],
@@ -550,6 +698,8 @@ export async function downloadExcelTemplate(
     ['Context consent', 'Set consent_for_context to yes only when the patient agrees to de-identified national context aggregation. Otherwise context answers are ignored.'],
     ['Sensitive context', 'Sexual-health questions (last_intercourse, recent_new_partner) are restricted to patients aged 18+. They are aggregated nationally by quarter, never geotagged, and cells below k=10 are withheld.'],
     ['Observed associations', 'Context associations are descriptive and unadjusted, not causal. Use them to form hypotheses for further study.'],
+    ['Prescription rule', 'medication_text accepts one or more medicines from Reference_Medications separated by semicolons. A dose, frequency and duration apply to the row. Set no_medication=yes when a consultation intentionally has no medicine.'],
+    ['Prescription aggregation', 'Medicines are linked to the selected ICD-11 diagnosis and aggregated nationally by age band, sex and encounter disposition. Published cells meet k=5, and outcomes are descriptive—not evidence that one medicine is better.'],
     ['Data dictionary', ''],
     ...EXCEL_FIELDS.map((field) => [
       `${field.header}${field.required ? ' (required)' : ''}`,
@@ -562,6 +712,7 @@ export async function downloadExcelTemplate(
   XLSX.utils.book_append_sheet(workbook, encounterSheet, 'PatientEncounters');
   XLSX.utils.book_append_sheet(workbook, locationSheet, 'Reference_Locations');
   XLSX.utils.book_append_sheet(workbook, icdSheet, 'Reference_ICD11');
+  XLSX.utils.book_append_sheet(workbook, medicationSheet, 'Reference_Medications');
   XLSX.utils.book_append_sheet(workbook, instructionSheet, 'Instructions');
   workbook.Props = {
     Title: 'Toplam Patient Encounters Import Schema',

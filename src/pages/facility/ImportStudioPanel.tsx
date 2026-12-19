@@ -663,6 +663,7 @@ export function ImportStudioPanel({
                   <th>Location</th>
                   <th>Reported diagnosis</th>
                   <th>ICD-11 mapping</th>
+                  <th>Prescription</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -731,6 +732,23 @@ export function ImportStudioPanel({
                           <Pencil size={13} />
                           Map ICD-11
                         </button>
+                      )}
+                    </td>
+                    <td>
+                      {row.noMedication ? (
+                        <span className="muted">No medicine issued</span>
+                      ) : row.medications.length ? (
+                        <>
+                          <strong>{row.medications[0].medicationName}</strong>
+                          <small className="table-subline">
+                            {row.medications.length > 1
+                              ? `+${row.medications.length - 1} more · `
+                              : ''}
+                            {row.medications[0].dose} · {row.medications[0].frequency}
+                          </small>
+                        </>
+                      ) : (
+                        <span className="muted">Not recorded</span>
                       )}
                     </td>
                     <td>

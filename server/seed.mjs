@@ -2,6 +2,7 @@ import { lastNMonths } from './privacy.mjs';
 import { registerFacility, recordEncounter } from './db.mjs';
 import { listIcd11 } from './icd11.mjs';
 import { getLocationStates } from './locations.mjs';
+import { listMedications } from './medications.mjs';
 
 const facilitiesSeed = [
   {
@@ -152,6 +153,8 @@ const outcomes = [
   { value: 'referred', weight: 5 },
   { value: 'died', weight: 1 },
 ];
+
+const medicationEntries = listMedications();
 
 function mulberry32(seed) {
   let value = seed >>> 0;
@@ -361,6 +364,75 @@ function syntheticContext(random, primaryDiseaseCode, ageYears) {
   return { contextConsent: true, context };
 }
 
+function syntheticPrescription(random, primaryDiseaseCode, outcome) {
+  const noMedicationChance = outcome === 'treated' ? 0.065 : 0.025;
+  if (random() < noMedicationChance) {
+    return {
+      prescriptions: [],
+      noMedication: true,
+      noMedicationReason: weightedPick(random, [
+        { value: 'out_of_stock', weight: 30 },
+        { value: 'diagnostic_only', weight: 24 },
+        { value: 'none_indicated', weight: 22 },
+        { value: 'declined', weight: 14 },
+        { value: 'referral_only', weight: 10 },
+      ]).value,
+    };
+  }
+
+  const matching = medicationEntries.filter((entry) =>
+    entry.commonFor.includes(primaryDiseaseCode),
+  );
+  const pool = matching.length
+    ? matching
+    : medicationEntries.filter((entry) => entry.code === 'MED-PAR');
+  const oral = pool.filter((entry) => entry.route === 'Oral');
+  const nonOral = pool.filter((entry) => entry.route !== 'Oral');
+  const rank = new Map(pool.map((entry, index) => [entry.code, index]));
+
+  let primary;
+  if (outcome === 'treated') {
+    const routinePool = oral.length ? oral : pool;
+    primary = weightedPick(
+      random,
+      routinePool,
+      (entry) => 1 / ((rank.get(entry.code) ?? 0) + 1),
+    );
+  } else {
+    const escalationPool = [...nonOral, ...oral];
+    primary = weightedPick(
+      random,
+      escalationPool.length ? escalationPool : pool,
+      (entry) =>
+        entry.route === 'Oral'
+          ? 0.55 / ((rank.get(entry.code) ?? 0) + 1)
+          : 3.2,
+    );
+  }
+
+  const prescriptions = [
+    { medicationCode: primary.code, diagnosisCode: primaryDiseaseCode },
+  ];
+  const secondaryPool = oral.filter((entry) => entry.code !== primary.code);
+  if (secondaryPool.length && random() < 0.3) {
+    const secondary = weightedPick(
+      random,
+      secondaryPool,
+      (entry) => 1 / ((rank.get(entry.code) ?? 1) + 1),
+    );
+    prescriptions.push({
+      medicationCode: secondary.code,
+      diagnosisCode: primaryDiseaseCode,
+    });
+  }
+
+  return {
+    prescriptions,
+    noMedication: false,
+    noMedicationReason: null,
+  };
+}
+
 export function seedDatabase(ctx) {
   const existing = ctx.facilityDb
     .prepare('SELECT COUNT(*) AS count FROM facilities')
@@ -491,6 +563,11 @@ export function seedDatabase(ctx) {
           const source = weightedPick(random, sources).value;
           const outcome = weightedPick(random, outcomes).value;
           const context = syntheticContext(random, primaryDisease.code, age);
+          const prescription = syntheticPrescription(
+            random,
+            primaryDisease.code,
+            outcome,
+          );
 
           const result = recordEncounter(
             ctx,
@@ -503,6 +580,7 @@ export function seedDatabase(ctx) {
                 source: source === 'offline_sync' ? 'manual' : source,
               },
               diagnoses,
+              ...prescription,
               ...context,
             },
             { transactionOpen: true },

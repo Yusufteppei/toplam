@@ -7,7 +7,9 @@ import {
   getAdminExportRows,
   getAdminContextCorrelations,
   getAdminOverview,
+  getAdminPrescriptionIntelligence,
   getFacilityOverview,
+  getFacilityPrescriptionHistory,
   openDatabases,
   recordBatch,
   recordEncounter,
@@ -359,6 +361,134 @@ test('context questions require consent, protect minors, and suppress sensitive 
     assert.ok(tobaccoSignal);
     assert.ok(tobaccoSignal.differencePoints > 0);
     assert.equal(tobaccoSignal.diseaseCases, 15);
+  } finally {
+    harness.cleanup();
+  }
+});
+
+test('prescriptions stay facility-scoped and publish only suppressed national signals', () => {
+  const harness = createTestContext();
+  try {
+    const addPrescription = (
+      index,
+      outcome,
+      { ageYears = 45, sex = 'female', medicationCode = 'MED-AML' } = {},
+    ) =>
+      recordEncounter(
+        harness.ctx,
+        harness.facility.id,
+        encounterPayload(index, {
+          patient: {
+            ...encounterPayload(index).patient,
+            ageYears,
+            sex,
+          },
+          encounter: {
+            ...encounterPayload(index).encounter,
+            outcome,
+          },
+          prescriptions: [
+            {
+              medicationCode,
+              diagnosisCode: 'BA00',
+              dose: '5 mg',
+              frequency: 'Once daily',
+              route: 'Oral',
+              durationDays: 30,
+            },
+          ],
+        }),
+      );
+
+    for (let index = 1; index <= 8; index += 1) {
+      assert.equal(addPrescription(index, 'treated').ok, true);
+    }
+    for (let index = 9; index <= 14; index += 1) {
+      assert.equal(addPrescription(index, 'admitted').ok, true);
+    }
+    for (let index = 15; index <= 18; index += 1) {
+      assert.equal(
+        addPrescription(index, 'treated', { ageYears: 14 }).ok,
+        true,
+      );
+    }
+    for (let index = 19; index <= 20; index += 1) {
+      assert.equal(
+        recordEncounter(
+          harness.ctx,
+          harness.facility.id,
+          encounterPayload(index, {
+            noMedication: true,
+            noMedicationReason: 'none_indicated',
+          }),
+        ).ok,
+        true,
+      );
+    }
+
+    const facilityStatuses = harness.ctx.facilityDb
+      .prepare(
+        `SELECT status, COUNT(*) AS count
+         FROM encounter_prescription_status GROUP BY status`,
+      )
+      .all();
+    assert.deepEqual(
+      Object.fromEntries(facilityStatuses.map((row) => [row.status, row.count])),
+      { prescribed: 18, none: 2 },
+    );
+    assert.equal(
+      harness.ctx.facilityDb
+        .prepare('SELECT COUNT(*) AS count FROM prescriptions')
+        .get().count,
+      18,
+    );
+
+    const history = getFacilityPrescriptionHistory(
+      harness.ctx,
+      harness.facility.id,
+      { search: 'Amlodipine' },
+    );
+    assert.equal(history.summary.totalPrescriptionItems, 18);
+    assert.equal(history.summary.documentationRate, 100);
+    assert.equal(history.total, 18);
+    assert.equal(history.history[0].medicationCode, 'MED-AML');
+
+    const aggregateColumns = harness.ctx.aggregateDb
+      .prepare('PRAGMA table_info(prescription_aggregates)')
+      .all()
+      .map((column) => column.name);
+    assert.ok(aggregateColumns.includes('medication_code'));
+    assert.equal(aggregateColumns.includes('facility_id'), false);
+    assert.equal(aggregateColumns.includes('state_code'), false);
+    assert.equal(aggregateColumns.includes('lga_code'), false);
+
+    const intelligence = getAdminPrescriptionIntelligence(harness.ctx, {
+      months: 12,
+      diseaseCode: 'BA00',
+      medicationCode: 'MED-AML',
+    });
+    const combination = intelligence.combinations.find(
+      (item) =>
+        item.diseaseCode === 'BA00' && item.medicationCode === 'MED-AML',
+    );
+    assert.equal(combination?.routineCases, 12);
+    assert.equal(combination?.escalatedCases, 6);
+    assert.equal(combination?.totalCases, 18);
+    assert.equal(intelligence.selected?.medicationCode, 'MED-AML');
+    assert.ok(
+      intelligence.selected?.demography.some(
+        (row) =>
+          row.ageBand === '45-59' &&
+          row.sex === 'female' &&
+          row.routineCases === 8 &&
+          row.escalatedCases === 6,
+      ),
+    );
+    assert.equal(intelligence.selected?.suppressedDemographyCells, 1);
+
+    const serialized = JSON.stringify(intelligence);
+    assert.equal(serialized.includes('Synthetic Patient'), false);
+    assert.equal(serialized.includes('HN-'), false);
   } finally {
     harness.cleanup();
   }

@@ -19,6 +19,7 @@ import {
 } from './context.mjs';
 import { getIcd11ByCode, resolveDiagnosis } from './icd11.mjs';
 import { resolveLocation } from './locations.mjs';
+import { getMedicationByCode, resolveMedication } from './medications.mjs';
 import {
   ageFromDateOfBirth,
   clampInt,
@@ -143,6 +144,40 @@ const FACILITY_SCHEMA = `
     sleep_hours TEXT,
     created_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS prescriptions (
+    id TEXT PRIMARY KEY,
+    encounter_id TEXT NOT NULL REFERENCES encounters(id) ON DELETE CASCADE,
+    facility_id TEXT NOT NULL REFERENCES facilities(id),
+    diagnosis_code TEXT NOT NULL,
+    diagnosis_title TEXT NOT NULL,
+    medication_code TEXT NOT NULL,
+    medication_name TEXT NOT NULL,
+    medication_class TEXT NOT NULL,
+    dose TEXT,
+    frequency TEXT,
+    route TEXT,
+    duration_days INTEGER,
+    quantity TEXT,
+    instructions TEXT,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_prescriptions_encounter
+    ON prescriptions (encounter_id);
+
+  CREATE INDEX IF NOT EXISTS idx_prescriptions_facility_medication
+    ON prescriptions (facility_id, medication_code);
+
+  CREATE INDEX IF NOT EXISTS idx_prescriptions_diagnosis
+    ON prescriptions (diagnosis_code);
+
+  CREATE TABLE IF NOT EXISTS encounter_prescription_status (
+    encounter_id TEXT PRIMARY KEY REFERENCES encounters(id) ON DELETE CASCADE,
+    status TEXT NOT NULL CHECK (status IN ('prescribed', 'none', 'not_recorded')),
+    no_medication_reason TEXT,
+    created_at TEXT NOT NULL
+  );
 `;
 
 const AGGREGATE_SCHEMA = `
@@ -237,6 +272,35 @@ const AGGREGATE_SCHEMA = `
 
   CREATE INDEX IF NOT EXISTS idx_correlation_disease
     ON correlation_aggregates (disease_code, question_key);
+
+  CREATE TABLE IF NOT EXISTS prescription_aggregates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    period_quarter TEXT NOT NULL,
+    age_band TEXT NOT NULL,
+    sex TEXT NOT NULL,
+    disease_code TEXT NOT NULL,
+    disease_title TEXT NOT NULL,
+    medication_code TEXT NOT NULL,
+    medication_name TEXT NOT NULL,
+    medication_class TEXT NOT NULL,
+    outcome_group TEXT NOT NULL CHECK (outcome_group IN ('routine', 'escalated', 'other')),
+    case_count INTEGER NOT NULL CHECK (case_count > 0),
+    updated_at TEXT NOT NULL,
+    UNIQUE (
+      period_quarter,
+      age_band,
+      sex,
+      disease_code,
+      medication_code,
+      outcome_group
+    )
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_prescription_aggregates_period
+    ON prescription_aggregates (period_quarter);
+
+  CREATE INDEX IF NOT EXISTS idx_prescription_aggregates_disease
+    ON prescription_aggregates (disease_code, medication_code);
 `;
 
 function nowIso() {
@@ -299,6 +363,7 @@ export function openDatabases(dataDir = defaultDataDir) {
   for (const migration of [
     '001_initial_schema',
     '002_encounter_context',
+    '003_prescriptions',
   ]) {
     recordMigration.run(migration, appliedAt);
   }
@@ -309,6 +374,7 @@ export function openDatabases(dataDir = defaultDataDir) {
   for (const migration of [
     '001_initial_schema',
     '002_correlation_aggregates',
+    '003_prescription_aggregates',
   ]) {
     recordAggregateMigration.run(migration, appliedAt);
   }
@@ -454,6 +520,116 @@ function normalizeDiagnosisPayload(diagnosis) {
     title: resolved.entry.title,
     method: resolved.method,
     confidence: resolved.confidence,
+  };
+}
+
+const VALID_OUTCOMES = ['treated', 'admitted', 'referred', 'died'];
+const VALID_NO_MEDICATION_REASONS = [
+  'none_indicated',
+  'diagnostic_only',
+  'referral_only',
+  'out_of_stock',
+  'declined',
+  'other',
+];
+
+function normalizeOutcomeValue(value) {
+  const normalized = String(value ?? 'treated').trim().toLowerCase();
+  return VALID_OUTCOMES.includes(normalized) ? normalized : 'treated';
+}
+
+function outcomeGroupFor(outcome) {
+  return outcome === 'treated' ? 'routine' : 'escalated';
+}
+
+function normalizeNoMedicationReason(value) {
+  const normalized = String(value ?? '').trim().toLowerCase();
+  return VALID_NO_MEDICATION_REASONS.includes(normalized) ? normalized : null;
+}
+
+function normalizePrescriptionPayload(item, diagnoses) {
+  if (!item || typeof item !== 'object') return null;
+  const codeInput = String(
+    item.medicationCode ?? item.medication_code ?? item.code ?? '',
+  ).trim();
+  const nameInput = String(
+    item.medicationName ??
+      item.medication_name ??
+      item.medication ??
+      item.name ??
+      item.text ??
+      '',
+  ).trim();
+
+  let medication = codeInput ? getMedicationByCode(codeInput) : null;
+  if (!medication && nameInput) {
+    const resolved = resolveMedication(nameInput);
+    if (resolved.matched) medication = resolved.entry;
+  }
+  if (!medication) return null;
+
+  const diagnosisInput = String(
+    item.diagnosisCode ?? item.diagnosis_code ?? item.forDiagnosis ?? '',
+  ).trim().toUpperCase();
+  let diagnosis = diagnosisInput
+    ? diagnoses.find(
+        (entry) =>
+          entry.code.toUpperCase() === diagnosisInput ||
+          entry.code.toUpperCase().startsWith(`${diagnosisInput}.`),
+      )
+    : null;
+  diagnosis = diagnosis ?? diagnoses[0];
+  if (!diagnosis) return null;
+
+  const rawDuration = Number(
+    item.durationDays ??
+      item.duration_days ??
+      item.duration ??
+      medication.defaultDurationDays,
+  );
+  const durationDays =
+    Number.isFinite(rawDuration) && rawDuration >= 0 && rawDuration <= 365
+      ? Math.round(rawDuration)
+      : medication.defaultDurationDays;
+
+  return {
+    code: medication.code,
+    name: medication.name,
+    medicationClass: medication.class,
+    diagnosisCode: diagnosis.code,
+    diagnosisTitle: diagnosis.title,
+    dose: String(
+      item.dose ?? item.medicationDose ?? item.medication_dose ?? medication.defaultDose,
+    ).trim() || medication.defaultDose,
+    frequency:
+      String(
+        item.frequency ??
+          item.medicationFrequency ??
+          item.medication_frequency ??
+          medication.defaultFrequency,
+      ).trim() || medication.defaultFrequency,
+    route:
+      String(
+        item.route ??
+          item.medicationRoute ??
+          item.medication_route ??
+          medication.route,
+      ).trim() || medication.route,
+    durationDays,
+    quantity:
+      String(
+        item.quantity ??
+          item.medicationQuantity ??
+          item.medication_quantity ??
+          '',
+      ).trim() || null,
+    instructions:
+      String(
+        item.instructions ??
+          item.medicationInstructions ??
+          item.medication_instructions ??
+          '',
+      ).trim() || null,
   };
 }
 
@@ -630,6 +806,47 @@ function incrementAggregate(ctx, facility, patient, encounterDate, diagnosis, ti
     );
 }
 
+function incrementPrescriptionAggregate(
+  ctx,
+  patient,
+  encounterDate,
+  prescription,
+  outcomeGroup,
+  timestamp,
+) {
+  const periodQuarter = quarterKey(encounterDate);
+  if (!periodQuarter) return;
+  const ageBand = getAgeBand(patient.ageYears) ?? 'unknown';
+  ctx.aggregateDb
+    .prepare(
+      `INSERT INTO prescription_aggregates (
+        period_quarter, age_band, sex, disease_code, disease_title,
+        medication_code, medication_name, medication_class, outcome_group,
+        case_count, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+      ON CONFLICT (
+        period_quarter, age_band, sex, disease_code, medication_code, outcome_group
+      ) DO UPDATE SET
+        case_count = case_count + 1,
+        disease_title = excluded.disease_title,
+        medication_name = excluded.medication_name,
+        medication_class = excluded.medication_class,
+        updated_at = excluded.updated_at`,
+    )
+    .run(
+      periodQuarter,
+      ageBand,
+      patient.sex,
+      prescription.diagnosisCode,
+      prescription.diagnosisTitle,
+      prescription.code,
+      prescription.name,
+      prescription.medicationClass,
+      outcomeGroup,
+      timestamp,
+    );
+}
+
 function storeEncounterContext(ctx, encounterId, contextResult, timestamp) {
   if (!contextResult.consent) return false;
   const values = contextResult.values;
@@ -656,6 +873,56 @@ function storeEncounterContext(ctx, encounterId, contextResult, timestamp) {
       timestamp,
     );
   return true;
+}
+
+function storeEncounterPrescriptions(
+  ctx,
+  encounterId,
+  facilityId,
+  prescriptions,
+  prescriptionStatus,
+  noMedicationReason,
+  timestamp,
+) {
+  ctx.facilityDb
+    .prepare(
+      `INSERT INTO encounter_prescription_status (
+        encounter_id, status, no_medication_reason, created_at
+      ) VALUES (?, ?, ?, ?)`,
+    )
+    .run(
+      encounterId,
+      prescriptionStatus,
+      prescriptionStatus === 'none' ? noMedicationReason : null,
+      timestamp,
+    );
+
+  const insert = ctx.facilityDb.prepare(
+    `INSERT INTO prescriptions (
+      id, encounter_id, facility_id, diagnosis_code, diagnosis_title,
+      medication_code, medication_name, medication_class, dose, frequency,
+      route, duration_days, quantity, instructions, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  for (const prescription of prescriptions) {
+    insert.run(
+      `rx_${randomUUID()}`,
+      encounterId,
+      facilityId,
+      prescription.diagnosisCode,
+      prescription.diagnosisTitle,
+      prescription.code,
+      prescription.name,
+      prescription.medicationClass,
+      prescription.dose,
+      prescription.frequency,
+      prescription.route,
+      prescription.durationDays,
+      prescription.quantity,
+      prescription.instructions,
+      timestamp,
+    );
+  }
 }
 
 function incrementCorrelationAggregate(
@@ -785,6 +1052,51 @@ export function recordEncounter(
     return { ok: false, error: 'At least one diagnosis is required.' };
   }
 
+  const rawPrescriptionInputs = Array.isArray(payload.prescriptions)
+    ? payload.prescriptions
+    : Array.isArray(payload.medications)
+      ? payload.medications
+      : [];
+  const prescriptions = [];
+  const seenPrescriptions = new Set();
+  for (const input of rawPrescriptionInputs) {
+    const normalized = normalizePrescriptionPayload(input, diagnoses);
+    if (!normalized) {
+      return {
+        ok: false,
+        error:
+          'The prescribed medicine could not be mapped to the configured medication catalogue.',
+      };
+    }
+    const key = `${normalized.code}|${normalized.diagnosisCode}`;
+    if (seenPrescriptions.has(key)) continue;
+    seenPrescriptions.add(key);
+    prescriptions.push(normalized);
+  }
+  const noMedicationInput =
+    payload.noMedication ??
+    encounterInput.noMedication ??
+    payload.no_medication ??
+    encounterInput.no_medication ??
+    false;
+  const noMedication =
+    typeof noMedicationInput === 'boolean'
+      ? noMedicationInput
+      : ['true', '1', 'yes'].includes(
+          String(noMedicationInput).trim().toLowerCase(),
+        );
+  const noMedicationReason = normalizeNoMedicationReason(
+    payload.noMedicationReason ??
+      encounterInput.noMedicationReason ??
+      payload.no_medication_reason ??
+      encounterInput.no_medication_reason,
+  );
+  const prescriptionStatus = prescriptions.length
+    ? 'prescribed'
+    : noMedication
+      ? 'none'
+      : 'not_recorded';
+
   const timestamp = nowIso();
   const clientSubmissionId = String(
     payload.clientSubmissionId ??
@@ -818,9 +1130,9 @@ export function recordEncounter(
     }
 
     const encounterId = `enc_${randomUUID()}`;
-    const outcome =
-      String(encounterInput.outcome ?? payload.outcome ?? 'treated').trim() ||
-      'treated';
+    const outcome = normalizeOutcomeValue(
+      encounterInput.outcome ?? payload.outcome ?? 'treated',
+    );
     const source =
       String(encounterInput.source ?? payload.source ?? 'manual').trim() ||
       'manual';
@@ -873,6 +1185,15 @@ export function recordEncounter(
       contextResult,
       timestamp,
     );
+    storeEncounterPrescriptions(
+      ctx,
+      encounterId,
+      facility.id,
+      prescriptions,
+      prescriptionStatus,
+      noMedicationReason,
+      timestamp,
+    );
 
     if (!transactionOpen) {
       ctx.facilityDb.exec('COMMIT');
@@ -900,6 +1221,16 @@ export function recordEncounter(
           timestamp,
         );
       }
+      for (const prescription of prescriptions) {
+        incrementPrescriptionAggregate(
+          ctx,
+          patientResult.patient,
+          encounterDate,
+          prescription,
+          outcomeGroupFor(outcome),
+          timestamp,
+        );
+      }
       if (!transactionOpen) ctx.aggregateDb.exec('COMMIT');
     } catch (error) {
       if (!transactionOpen) ctx.aggregateDb.exec('ROLLBACK');
@@ -912,6 +1243,8 @@ export function recordEncounter(
       encounterId,
       patient: patientResult.patient,
       diagnoses,
+      prescriptions,
+      prescriptionStatus,
       contextRecorded: contextStored,
     };
   } catch (error) {
@@ -970,6 +1303,8 @@ export function recordBatch(
           duplicate: result.duplicate,
           patientName: result.patient?.fullName,
           diagnoses: result.diagnoses,
+          prescriptions: result.prescriptions,
+          prescriptionStatus: result.prescriptionStatus,
         });
       } else {
         rejected.push({
@@ -1052,6 +1387,7 @@ export function rebuildAggregates(ctx) {
   try {
     ctx.aggregateDb.exec('DELETE FROM surveillance_aggregates');
     ctx.aggregateDb.exec('DELETE FROM correlation_aggregates');
+    ctx.aggregateDb.exec('DELETE FROM prescription_aggregates');
     const rows = ctx.facilityDb
       .prepare(
         `SELECT
@@ -1142,11 +1478,46 @@ export function rebuildAggregates(ctx) {
         timestamp,
       );
     }
+
+    const prescriptionRows = ctx.facilityDb
+      .prepare(
+        `SELECT
+          pr.diagnosis_code,
+          pr.diagnosis_title,
+          pr.medication_code,
+          pr.medication_name,
+          pr.medication_class,
+          e.encounter_date,
+          e.outcome,
+          p.age_years,
+          p.sex
+         FROM prescriptions pr
+         JOIN encounters e ON e.id = pr.encounter_id
+         JOIN patients p ON p.id = e.patient_id`,
+      )
+      .all();
+    for (const row of prescriptionRows) {
+      incrementPrescriptionAggregate(
+        ctx,
+        { ageYears: row.age_years, sex: row.sex },
+        row.encounter_date,
+        {
+          diagnosisCode: row.diagnosis_code,
+          diagnosisTitle: row.diagnosis_title,
+          code: row.medication_code,
+          name: row.medication_name,
+          medicationClass: row.medication_class,
+        },
+        outcomeGroupFor(row.outcome),
+        timestamp,
+      );
+    }
     ctx.aggregateDb.exec('COMMIT');
     return {
       ok: true,
       sourceEncounters: rows.length,
       contextEncounters: contextRows.length,
+      prescriptionItems: prescriptionRows.length,
     };
   } catch (error) {
     ctx.aggregateDb.exec('ROLLBACK');
@@ -1728,6 +2099,272 @@ export function getAdminContextCorrelations(ctx, rawFilters = {}) {
   };
 }
 
+export function getAdminPrescriptionIntelligence(ctx, rawFilters = {}) {
+  const threshold = getPrivacyThreshold(ctx);
+  const months = clampInt(rawFilters.months, 1, 24, 12);
+  const monthList = lastNMonths(months);
+  const quarters = [
+    ...new Set(monthList.map((month) => quarterKey(month)).filter(Boolean)),
+  ];
+  const requestedDisease =
+    String(rawFilters.diseaseCode ?? '').trim().toUpperCase() || null;
+  const requestedMedication =
+    String(rawFilters.medicationCode ?? '').trim().toUpperCase() || null;
+
+  const empty = {
+    meta: {
+      threshold,
+      months,
+      periodStart: monthList[0],
+      periodEnd: monthList[monthList.length - 1],
+      quarters,
+      grain: 'national_quarterly_prescription',
+      geography: 'national only',
+      filters: {
+        diseaseCode: requestedDisease,
+        medicationCode: requestedMedication,
+      },
+    },
+    summary: {
+      safeCombinations: 0,
+      medicationsObserved: 0,
+      diagnosesCovered: 0,
+      suppressedDemographyCells: 0,
+    },
+    combinations: [],
+    selected: null,
+    privacyNote:
+      'Prescription aggregates are national only. Every published medication–disease–demography cell meets the minimum cell threshold.',
+    analyticNote:
+      'Encounter disposition is not clinical effectiveness. These unadjusted descriptive signals must not be used as prescribing guidance.',
+  };
+  if (!quarters.length) return empty;
+
+  const placeholders = quarters.map(() => '?').join(', ');
+  const rows = ctx.aggregateDb
+    .prepare(
+      `SELECT
+        age_band,
+        sex,
+        disease_code,
+        disease_title,
+        medication_code,
+        medication_name,
+        medication_class,
+        outcome_group,
+        SUM(case_count) AS cases
+       FROM prescription_aggregates
+       WHERE period_quarter IN (${placeholders})
+         AND outcome_group IN ('routine', 'escalated')
+       GROUP BY
+        age_band, sex, disease_code, disease_title, medication_code,
+        medication_name, medication_class, outcome_group`,
+    )
+    .all(...quarters);
+
+  const safeCell = (routine, escalated) => {
+    const routineSafe = routine === 0 || routine >= threshold;
+    const escalatedSafe = escalated === 0 || escalated >= threshold;
+    return routineSafe && escalatedSafe && routine + escalated >= threshold;
+  };
+  const share = (part, total) =>
+    total > 0 ? Number((part / total).toFixed(4)) : 0;
+
+  const combinationMap = new Map();
+  const diseaseBaselineMap = new Map();
+  const demographyBaselineMap = new Map();
+  for (const row of rows) {
+    const cases = Number(row.cases);
+    if (!Number.isFinite(cases) || cases <= 0) continue;
+    const routine = row.outcome_group === 'routine' ? cases : 0;
+    const escalated = row.outcome_group === 'escalated' ? cases : 0;
+
+    const combinationKey = `${row.disease_code}|${row.medication_code}`;
+    const combination = combinationMap.get(combinationKey) ?? {
+      diseaseCode: row.disease_code,
+      diseaseTitle: row.disease_title,
+      medicationCode: row.medication_code,
+      medicationName: row.medication_name,
+      medicationClass: row.medication_class,
+      routineCases: 0,
+      escalatedCases: 0,
+    };
+    combination.routineCases += routine;
+    combination.escalatedCases += escalated;
+    combinationMap.set(combinationKey, combination);
+
+    const diseaseBaseline = diseaseBaselineMap.get(row.disease_code) ?? {
+      routine: 0,
+      escalated: 0,
+    };
+    diseaseBaseline.routine += routine;
+    diseaseBaseline.escalated += escalated;
+    diseaseBaselineMap.set(row.disease_code, diseaseBaseline);
+
+    const demographyKey = `${row.disease_code}|${row.age_band}|${row.sex}`;
+    const demographyBaseline = demographyBaselineMap.get(demographyKey) ?? {
+      routine: 0,
+      escalated: 0,
+    };
+    demographyBaseline.routine += routine;
+    demographyBaseline.escalated += escalated;
+    demographyBaselineMap.set(demographyKey, demographyBaseline);
+  }
+
+  const diseaseBaselineShares = new Map();
+  for (const [diseaseCode, baseline] of diseaseBaselineMap.entries()) {
+    diseaseBaselineShares.set(
+      diseaseCode,
+      safeCell(baseline.routine, baseline.escalated)
+        ? share(baseline.routine, baseline.routine + baseline.escalated)
+        : null,
+    );
+  }
+
+  const allSafeCombinations = [...combinationMap.values()]
+    .filter((item) => safeCell(item.routineCases, item.escalatedCases))
+    .map((item) => {
+      const totalCases = item.routineCases + item.escalatedCases;
+      const routineShare = share(item.routineCases, totalCases);
+      const baselineShare = diseaseBaselineShares.get(item.diseaseCode) ?? null;
+      return {
+        ...item,
+        totalCases,
+        routineShare,
+        baselineShare,
+        differencePoints:
+          baselineShare === null
+            ? null
+            : Number(((routineShare - baselineShare) * 100).toFixed(1)),
+      };
+    })
+    .sort((a, b) => b.totalCases - a.totalCases);
+
+  const combinations = requestedDisease
+    ? allSafeCombinations.filter((item) => item.diseaseCode === requestedDisease)
+    : allSafeCombinations;
+
+  let selected =
+    (requestedMedication
+      ? allSafeCombinations.find(
+          (item) =>
+            item.medicationCode === requestedMedication &&
+            (!requestedDisease || item.diseaseCode === requestedDisease),
+        )
+      : null) ??
+    (requestedDisease
+      ? combinations[0] ?? null
+      : allSafeCombinations[0] ?? null);
+
+  if (requestedMedication && selected && selected.medicationCode !== requestedMedication) {
+    selected = null;
+  }
+
+  if (!selected) {
+    return {
+      ...empty,
+      summary: {
+        safeCombinations: combinations.length,
+        medicationsObserved: new Set(combinations.map((item) => item.medicationCode)).size,
+        diagnosesCovered: new Set(combinations.map((item) => item.diseaseCode)).size,
+        suppressedDemographyCells: 0,
+      },
+      combinations,
+    };
+  }
+
+  const demographyMap = new Map();
+  for (const row of rows) {
+    if (
+      row.disease_code !== selected.diseaseCode ||
+      row.medication_code !== selected.medicationCode
+    ) {
+      continue;
+    }
+    const cases = Number(row.cases);
+    if (!Number.isFinite(cases) || cases <= 0) continue;
+    const key = `${row.age_band}|${row.sex}`;
+    const current = demographyMap.get(key) ?? {
+      ageBand: row.age_band,
+      sex: row.sex,
+      routineCases: 0,
+      escalatedCases: 0,
+    };
+    if (row.outcome_group === 'routine') current.routineCases += cases;
+    if (row.outcome_group === 'escalated') current.escalatedCases += cases;
+    demographyMap.set(key, current);
+  }
+
+  const demography = [];
+  let suppressedDemographyCells = 0;
+  for (const item of demographyMap.values()) {
+    if (!safeCell(item.routineCases, item.escalatedCases)) {
+      suppressedDemographyCells += 1;
+      continue;
+    }
+    const totalCases = item.routineCases + item.escalatedCases;
+    const routineShare = share(item.routineCases, totalCases);
+    const baseline = demographyBaselineMap.get(
+      `${selected.diseaseCode}|${item.ageBand}|${item.sex}`,
+    );
+    const baselineShare =
+      baseline && safeCell(baseline.routine, baseline.escalated)
+        ? share(baseline.routine, baseline.routine + baseline.escalated)
+        : null;
+    demography.push({
+      ...item,
+      totalCases,
+      routineShare,
+      baselineShare,
+      differencePoints:
+        baselineShare === null
+          ? null
+          : Number(((routineShare - baselineShare) * 100).toFixed(1)),
+    });
+  }
+  const ageOrder = new Map(AGE_BANDS.map((band, index) => [band, index]));
+  const sexOrder = new Map(VALID_SEXES.map((sex, index) => [sex, index]));
+  demography.sort(
+    (a, b) =>
+      (ageOrder.get(a.ageBand) ?? 99) - (ageOrder.get(b.ageBand) ?? 99) ||
+      (sexOrder.get(a.sex) ?? 99) - (sexOrder.get(b.sex) ?? 99),
+  );
+
+  return {
+    meta: {
+      ...empty.meta,
+      filters: {
+        diseaseCode: selected.diseaseCode,
+        medicationCode: selected.medicationCode,
+      },
+    },
+    summary: {
+      safeCombinations: combinations.length,
+      medicationsObserved: new Set(combinations.map((item) => item.medicationCode)).size,
+      diagnosesCovered: new Set(combinations.map((item) => item.diseaseCode)).size,
+      suppressedDemographyCells,
+    },
+    combinations,
+    selected: {
+      diseaseCode: selected.diseaseCode,
+      diseaseTitle: selected.diseaseTitle,
+      medicationCode: selected.medicationCode,
+      medicationName: selected.medicationName,
+      medicationClass: selected.medicationClass,
+      routineCases: selected.routineCases,
+      escalatedCases: selected.escalatedCases,
+      totalCases: selected.totalCases,
+      routineShare: selected.routineShare,
+      demography,
+      suppressedDemographyCells,
+    },
+    privacyNote:
+      'Prescription aggregates are national only; no patient, facility, state, LGA or exact encounter date is stored in this aggregate table. Every published cell meets the k=5 threshold.',
+    analyticNote:
+      'Encounter disposition (treated vs admitted, referred or died) is not clinical effectiveness. Patients differ by severity, comorbidity, adherence and co-prescribing. These are unadjusted, descriptive signals—not causal findings or prescribing guidance.',
+  };
+}
+
 export function getFacilityOverview(ctx, facilityId) {
   const facility = getFacility(ctx, facilityId);
   if (!facility) return null;
@@ -1758,6 +2395,24 @@ export function getFacilityOverview(ctx, facilityId) {
   const mappingRate = mappingStats.total
     ? Math.round((Number(mappingStats.intuitive) / mappingStats.total) * 100)
     : 100;
+  const encountersWithPrescriptions = ctx.facilityDb
+    .prepare(
+      `SELECT COUNT(DISTINCT encounter_id) AS count
+       FROM prescriptions
+       WHERE facility_id = ?`,
+    )
+    .get(facilityId).count;
+  const documentedPrescriptionDecisions = ctx.facilityDb
+    .prepare(
+      `SELECT COUNT(*) AS count
+       FROM encounter_prescription_status s
+       JOIN encounters e ON e.id = s.encounter_id
+       WHERE e.facility_id = ? AND s.status IN ('prescribed', 'none')`,
+    )
+    .get(facilityId).count;
+  const prescriptionDocumentationRate = totalEncounters
+    ? Math.round((Number(documentedPrescriptionDecisions) / totalEncounters) * 100)
+    : 0;
 
   const topDiseases = ctx.facilityDb
     .prepare(
@@ -1806,7 +2461,13 @@ export function getFacilityOverview(ctx, facilityId) {
         d.icd11_title AS icd11Title,
         d.original_text AS originalText,
         d.mapping_method AS mappingMethod,
-        d.mapping_confidence AS mappingConfidence
+        d.mapping_confidence AS mappingConfidence,
+        (SELECT group_concat(pr.medication_name, ' · ')
+           FROM prescriptions pr
+          WHERE pr.encounter_id = e.id) AS prescriptionSummary,
+        (SELECT COUNT(*)
+           FROM prescriptions pr
+          WHERE pr.encounter_id = e.id) AS prescriptionCount
        FROM encounters e
        JOIN patients p ON p.id = e.patient_id
        JOIN encounter_diagnoses d ON d.encounter_id = e.id
@@ -1857,6 +2518,8 @@ export function getFacilityOverview(ctx, facilityId) {
       totalEncounters,
       thisMonthEncounters,
       mappingRate,
+      encountersWithPrescriptions,
+      prescriptionDocumentationRate,
     },
     topDiseases,
     monthlyTrend,
@@ -1902,7 +2565,14 @@ export function getFacilityPatients(ctx, facilityId, rawQuery = {}) {
         (SELECT d.icd11_title FROM encounter_diagnoses d
           JOIN encounters e ON e.id = d.encounter_id
           WHERE e.patient_id = p.id
-          ORDER BY e.encounter_date DESC, e.created_at DESC LIMIT 1) AS latestIcd11Title
+          ORDER BY e.encounter_date DESC, e.created_at DESC LIMIT 1) AS latestIcd11Title,
+        (SELECT pr.medication_name FROM prescriptions pr
+          JOIN encounters e ON e.id = pr.encounter_id
+          WHERE e.patient_id = p.id
+          ORDER BY e.encounter_date DESC, pr.created_at DESC LIMIT 1) AS latestPrescription,
+        (SELECT COUNT(*) FROM prescriptions pr
+          JOIN encounters e ON e.id = pr.encounter_id
+          WHERE e.patient_id = p.id) AS prescriptionCount
        FROM patients p
        ${where}
        ORDER BY p.updated_at DESC
@@ -1915,4 +2585,109 @@ export function getFacilityPatients(ctx, facilityId, rawQuery = {}) {
     .get(facilityId).count;
 
   return { facility, patients: rows, total };
+}
+
+export function getFacilityPrescriptionHistory(ctx, facilityId, rawQuery = {}) {
+  const facility = getFacility(ctx, facilityId);
+  if (!facility) return null;
+  const search = String(rawQuery.search ?? '').trim();
+  const limit = clampInt(rawQuery.limit, 1, 200, 80);
+  const pattern = `%${search}%`;
+  const params = [facilityId];
+  let where = 'WHERE pr.facility_id = ?';
+  if (search) {
+    where += ` AND (
+      p.full_name LIKE ? OR
+      p.hospital_number LIKE ? OR
+      pr.medication_name LIKE ? OR
+      pr.medication_class LIKE ? OR
+      pr.diagnosis_title LIKE ? OR
+      pr.diagnosis_code LIKE ?
+    )`;
+    params.push(pattern, pattern, pattern, pattern, pattern, pattern);
+  }
+
+  const history = ctx.facilityDb
+    .prepare(
+      `SELECT
+        pr.id,
+        pr.encounter_id AS encounterId,
+        p.full_name AS patientName,
+        p.hospital_number AS hospitalNumber,
+        p.age_years AS ageYears,
+        p.sex,
+        e.encounter_date AS encounterDate,
+        e.outcome,
+        pr.diagnosis_code AS diagnosisCode,
+        pr.diagnosis_title AS diagnosisTitle,
+        pr.medication_code AS medicationCode,
+        pr.medication_name AS medicationName,
+        pr.medication_class AS medicationClass,
+        pr.dose,
+        pr.frequency,
+        pr.route,
+        pr.duration_days AS durationDays,
+        pr.quantity
+       FROM prescriptions pr
+       JOIN encounters e ON e.id = pr.encounter_id
+       JOIN patients p ON p.id = e.patient_id
+       ${where}
+       ORDER BY e.encounter_date DESC, pr.created_at DESC
+       LIMIT ?`,
+    )
+    .all(...params, limit);
+
+  const total = ctx.facilityDb
+    .prepare(
+      `SELECT COUNT(*) AS count
+       FROM prescriptions pr
+       JOIN encounters e ON e.id = pr.encounter_id
+       JOIN patients p ON p.id = e.patient_id
+       ${where}`,
+    )
+    .get(...params).count;
+
+  const totalPrescriptionItems = ctx.facilityDb
+    .prepare('SELECT COUNT(*) AS count FROM prescriptions WHERE facility_id = ?')
+    .get(facilityId).count;
+  const totalEncounters = ctx.facilityDb
+    .prepare('SELECT COUNT(*) AS count FROM encounters WHERE facility_id = ?')
+    .get(facilityId).count;
+  const statusRows = ctx.facilityDb
+    .prepare(
+      `SELECT s.status, COUNT(*) AS count
+       FROM encounter_prescription_status s
+       JOIN encounters e ON e.id = s.encounter_id
+       WHERE e.facility_id = ?
+       GROUP BY s.status`,
+    )
+    .all(facilityId);
+  const statusMap = new Map(statusRows.map((row) => [row.status, Number(row.count)]));
+  const encountersWithPrescriptions = statusMap.get('prescribed') ?? 0;
+  const encountersWithoutMedication = statusMap.get('none') ?? 0;
+  const encountersNotRecorded = Math.max(
+    0,
+    totalEncounters - encountersWithPrescriptions - encountersWithoutMedication,
+  );
+  const documentationRate = totalEncounters
+    ? Math.round(
+        ((encountersWithPrescriptions + encountersWithoutMedication) /
+          totalEncounters) *
+          100,
+      )
+    : 0;
+
+  return {
+    facility,
+    summary: {
+      totalPrescriptionItems,
+      encountersWithPrescriptions,
+      encountersWithoutMedication,
+      encountersNotRecorded,
+      totalEncounters,
+      documentationRate,
+    },
+    history,
+    total,
+  };
 }
